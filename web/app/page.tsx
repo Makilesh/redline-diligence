@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { CornerDownLeft, Layers, Scale, Sparkles } from "lucide-react";
 
 import AnswerPanel from "@/components/AnswerPanel";
 import AskBar from "@/components/AskBar";
@@ -16,7 +14,6 @@ import SourcesRail from "@/components/SourcesRail";
 import TieOutPanel from "@/components/TieOutPanel";
 import UnavailablePanel from "@/components/UnavailablePanel";
 import UploadPanel from "@/components/UploadPanel";
-import { BRAND } from "@/lib/brand";
 import {
   API_BASE,
   getBudget,
@@ -275,7 +272,6 @@ export default function Home() {
         : "";
 
   return (
-    <MotionConfig reducedMotion="user">
     <div className="min-h-screen">
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
@@ -287,53 +283,43 @@ export default function Home() {
         budget={budget}
       />
 
-      <main className="mx-auto max-w-[1400px] px-5 pb-24">
-        <AnimatePresence mode="wait">
-          {isLanding ? (
-            /* ---------------- Landing ---------------- */
-            <motion.div
-              key="landing"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.3 }}
-              className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-3xl flex-col justify-center py-16"
-            >
-              <div className="mb-9 text-center">
-                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-ink-850/70 px-3 py-1.5">
-                  <Sparkles size={11} className="text-gold-400" />
-                  <span className="text-[0.7rem] font-medium tracking-wide text-ash-300">
-                    8 agents · hybrid retrieval · grounded or refused
-                  </span>
-                </div>
+      <main className="mx-auto max-w-[1400px] px-4 pb-32 sm:px-6">
+        {isLanding ? (
+          /* ---------------- Landing ---------------- */
+          <div className="mx-auto grid max-w-6xl gap-8 pb-16 pt-10 sm:pt-16 xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-12">
+            <section aria-labelledby="landing-title" className="min-w-0">
+              <h1
+                id="landing-title"
+                className="text-[1.625rem] font-semibold leading-tight tracking-[-0.01em] text-fg sm:text-[1.875rem]"
+              >
+                Ask the data room
+              </h1>
+              <p className="mt-2 max-w-[64ch] text-sm leading-relaxed text-fg-2">
+                Answers cite the page they come from, and every statement is checked
+                against the documents. Where the documents do not support an answer,
+                the engine declines rather than guess.
+              </p>
 
-                <h1 className="text-balance bg-gradient-to-br from-ash-50 via-ash-50 to-gold-400 bg-clip-text text-[2.6rem] font-semibold leading-[1.08] tracking-tight text-transparent sm:text-[3.1rem]">
-                  Ask the data room
-                </h1>
-
-                <p className="mx-auto mt-4 max-w-[54ch] text-pretty text-[0.95rem] leading-relaxed text-ash-300">
-                  {BRAND.promise}
-                </p>
+              <div className="mt-6">
+                <AskBar
+                  variant="hero"
+                  onSubmit={handleSubmit}
+                  onCancel={handleCancel}
+                  running={false}
+                  disabled={!activeDealId}
+                />
               </div>
-
-              <AskBar
-                variant="hero"
-                onSubmit={handleSubmit}
-                onCancel={handleCancel}
-                running={false}
-                disabled={!activeDealId}
-              />
 
               {dealsError && !activeDealId && (
                 <div
                   role="alert"
-                  className="mx-auto mt-6 flex max-w-xl flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center text-[0.8rem] leading-relaxed text-ash-300"
+                  className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-md border border-bad/40 bg-bad/[0.05] px-4 py-3 text-label leading-relaxed text-fg"
                 >
                   <span>{dealsError.message}</span>
                   <button
                     type="button"
                     onClick={() => void refreshDeals()}
-                    className="font-medium text-gold-400 underline-offset-2 hover:underline"
+                    className="font-medium text-accent-ink underline underline-offset-2 hover:no-underline"
                   >
                     Try again
                   </button>
@@ -341,130 +327,124 @@ export default function Home() {
               )}
 
               {activeDeal && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.25 }}
-                  className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[0.75rem] text-ash-500"
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <Layers size={11} />
-                    {activeDeal.document_count} document
-                    {activeDeal.document_count === 1 ? "" : "s"} indexed
+                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 text-label text-fg-2">
+                  <span>
+                    <span className="tabular font-medium text-fg">{activeDeal.document_count}</span>{" "}
+                    document{activeDeal.document_count === 1 ? "" : "s"} indexed
                   </span>
                   {risks.length > 0 && (
                     <span>
-                      {risks.length} risk signal{risks.length === 1 ? "" : "s"}{" "}
-                      detected
+                      <span className="tabular font-medium text-fg">{risks.length}</span> risk signal
+                      {risks.length === 1 ? "" : "s"} detected
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1.5">
-                    <CornerDownLeft size={11} />
-                    Enter to ask
+                  <span className="hidden sm:inline">
+                    <kbd className="rounded border border-line-strong bg-surface px-1 font-sans text-xs text-fg-2">
+                      Enter
+                    </kbd>{" "}
+                    to ask
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowTieOut((v) => !v)}
                     aria-expanded={showTieOut}
                     aria-controls="landing-tieout"
-                    className="inline-flex items-center gap-1.5 font-medium text-gold-400 underline-offset-2 hover:underline"
+                    className="font-medium text-accent-ink underline underline-offset-2 hover:no-underline"
                   >
-                    <Scale size={11} />
                     {showTieOut ? "Hide figure tie-out" : "Tie out the figures"}
                   </button>
-                </motion.div>
+                </div>
               )}
 
               {showTieOut && activeDealId && (
                 // The deal-level tie-out (Decision 92), on request only: it
                 // reads the whole data room.
-                <div id="landing-tieout" className="panel mt-6 overflow-hidden text-left">
+                <div id="landing-tieout" className="panel mt-4 overflow-hidden text-left">
+                  <div className="panel-head">
+                    <span className="panel-title">Figure tie-out</span>
+                  </div>
                   <TieOutPanel dealId={activeDealId} />
                 </div>
               )}
-            </motion.div>
-          ) : (
-            /* ---------------- Result ---------------- */
-            <motion.div
-              key="result"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="pt-8"
-            >
-              <h1 className="mb-6 max-w-[46ch] text-balance text-[1.55rem] font-semibold leading-snug tracking-tight text-ash-50">
-                {question}
-              </h1>
+            </section>
 
-              <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                <div className="min-w-0 space-y-5">
-                  {error && <ErrorPanel error={error} onRetry={handleRetry} />}
+            {/* Upload belongs to the landing state only — it is an invitation,
+                not a control the reader needs while reading an answer. */}
+            <aside aria-label="Upload a document" className="min-w-0 xl:pt-1">
+              <UploadPanel
+                sandboxDeal={sandbox.sandboxDeal}
+                uploading={sandbox.uploading}
+                error={sandbox.error}
+                lastUpload={sandbox.lastUpload}
+                dataHandling={dataHandling}
+                onUpload={sandbox.upload}
+                onDiscard={sandbox.discard}
+              />
+            </aside>
+          </div>
+        ) : (
+          /* ---------------- Result ---------------- */
+          <div className="pt-6 sm:pt-8">
+            <h1 className="mb-5 max-w-[60ch] text-balance text-[1.25rem] font-semibold leading-snug text-fg sm:text-[1.375rem]">
+              {question}
+            </h1>
 
-                  {/* The draft exists only while the run is live. Every way a
-                      run ends — result, error, cancel — leaves this phase. */}
-                  {!result && draft && phase === "running" && (
-                    <AnswerPanel result={null} draft={draft} />
-                  )}
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-5">
+              <div className="min-w-0 space-y-4">
+                {error && <ErrorPanel error={error} onRetry={handleRetry} />}
 
-                  {/* Chosen by `outcome`. `is_refusal` is also true when no
-                      model answered, which is an outage, not a refusal. */}
-                  {view === "refusal" && result && <RefusalPanel result={result} />}
-                  {view === "unavailable" && result && (
-                    <UnavailablePanel result={result} onRetry={handleRetry} />
-                  )}
-                  {/* Not an answer, but the model's explanation and what it
-                      did find are worth reading: the banner, then the text. */}
-                  {view === "not_found" && result && <NotFoundPanel result={result} />}
-                  {(view === "answer" || view === "not_found") && result && (
-                    <AnswerPanel result={result} onSelectCitation={handleSelectCitation} />
-                  )}
+                {/* The draft exists only while the run is live. Every way a
+                    run ends — result, error, cancel — leaves this phase. */}
+                {!result && draft && phase === "running" && (
+                  <AnswerPanel result={null} draft={draft} />
+                )}
 
-                  {/* While running, the timeline is the main event and belongs
-                      in the primary column. Once the answer lands it moves to
-                      the rail, where it becomes supporting evidence. */}
-                  {phase === "running" && (
-                    <PipelineTimeline
-                      stages={stages}
-                      running
-                      elapsedMs={elapsed}
-                    />
-                  )}
-                </div>
+                {/* Chosen by `outcome`. `is_refusal` is also true when no
+                    model answered, which is an outage, not a refusal. */}
+                {view === "refusal" && result && <RefusalPanel result={result} />}
+                {view === "unavailable" && result && (
+                  <UnavailablePanel result={result} onRetry={handleRetry} />
+                )}
+                {/* Not an answer, but the model's explanation and what it
+                    did find are worth reading: the banner, then the text. */}
+                {view === "not_found" && result && <NotFoundPanel result={result} />}
+                {(view === "answer" || view === "not_found") && result && (
+                  <AnswerPanel result={result} onSelectCitation={handleSelectCitation} />
+                )}
 
-                <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-                  {(view === "answer" || view === "not_found") && (
-                    <SourcesRail
-                      citations={parsedCitations}
-                      highlighted={highlighted}
-                    />
-                  )}
-
-                  {phase === "done" && stages.length > 0 && (
-                    <PipelineTimeline
-                      stages={stages}
-                      running={false}
-                      elapsedMs={result?.total_latency_ms ?? elapsed}
-                    />
-                  )}
-
-                  <DataRoomPanel documents={documents} risks={risks} dealId={activeDealId} />
-                </aside>
+                {/* While running, the timeline is the main event and belongs
+                    in the primary column. Once the answer lands it moves to
+                    the rail, where it becomes supporting evidence. */}
+                {phase === "running" && (
+                  <PipelineTimeline stages={stages} running elapsedMs={elapsed} />
+                )}
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+
+              <aside className="min-w-0 space-y-4 lg:sticky lg:top-16 lg:self-start">
+                {(view === "answer" || view === "not_found") && (
+                  <SourcesRail citations={parsedCitations} highlighted={highlighted} />
+                )}
+
+                {phase === "done" && stages.length > 0 && (
+                  <PipelineTimeline
+                    stages={stages}
+                    running={false}
+                    elapsedMs={result?.total_latency_ms ?? elapsed}
+                  />
+                )}
+
+                <DataRoomPanel documents={documents} risks={risks} dealId={activeDealId} />
+              </aside>
+            </div>
+          </div>
+        )}
       </main>
 
       {/* Compact ask bar, docked once the conversation has started. */}
       {!isLanding && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="fixed inset-x-0 bottom-0 z-20 border-t border-line/70 bg-ink-950/78 backdrop-blur-xl"
-        >
-          <div className="mx-auto max-w-[1400px] px-5 py-3">
-            <div className="lg:max-w-[calc(100%-21.25rem)]">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas">
+          <div className="mx-auto max-w-[1400px] px-4 py-3 sm:px-6">
+            <div className="lg:max-w-[calc(100%-22.25rem)]">
               <AskBar
                 variant="compact"
                 onSubmit={handleSubmit}
@@ -474,27 +454,8 @@ export default function Home() {
               />
             </div>
           </div>
-        </motion.div>
-      )}
-
-      {/* Upload lives on the landing state only — it is an invitation, not a
-          control the reader needs while reading an answer. */}
-      {isLanding && (
-        <div className="pointer-events-none fixed bottom-5 right-5 z-20 hidden w-72 xl:block">
-          <div className="pointer-events-auto">
-            <UploadPanel
-              sandboxDeal={sandbox.sandboxDeal}
-              uploading={sandbox.uploading}
-              error={sandbox.error}
-              lastUpload={sandbox.lastUpload}
-              dataHandling={dataHandling}
-              onUpload={sandbox.upload}
-              onDiscard={sandbox.discard}
-            />
-          </div>
         </div>
       )}
     </div>
-    </MotionConfig>
   );
 }

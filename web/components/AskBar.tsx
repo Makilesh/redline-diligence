@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { ArrowUp, EyeOff, Loader2, Square } from "lucide-react";
 
 /**
@@ -63,7 +62,6 @@ export default function AskBar({
 }: AskBarProps) {
   const [value, setValue] = useState(initialValue);
   const [includePii, setIncludePii] = useState(false);
-  const [focused, setFocused] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Grow with the content instead of scrolling inside a fixed box. A
@@ -96,50 +94,42 @@ export default function AskBar({
 
   return (
     <div className="w-full">
-      <motion.div
-        animate={{
-          borderColor: focused ? "rgba(224,179,106,0.55)" : "rgb(33,39,57)",
-          boxShadow: focused
-            ? "0 0 0 3px rgba(224,179,106,0.10), 0 18px 44px -26px rgba(0,0,0,0.9)"
-            : "0 12px 32px -22px rgba(0,0,0,0.8)",
-        }}
-        transition={{ duration: 0.18 }}
-        className="rounded-2xl border bg-ink-850/80 backdrop-blur-xl"
-      >
+      {/* Focus is shown on the whole field, not the bare textarea: a 1px
+          accent border plus a 1px accent ring, so it reads at a glance in
+          both modes without a glow. */}
+      <div className="rounded-md border border-line-strong bg-surface transition-colors focus-within:border-accent focus-within:shadow-[0_0_0_1px_var(--color-accent)]">
         <textarea
           ref={textareaRef}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
           disabled={disabled}
           rows={1}
           placeholder={
             disabled
               ? "Select a deal to begin…"
-              : "Ask anything about the data room…"
+              : "Ask about this deal's documents…"
           }
           aria-label="Ask a question about the data room"
-          className={`w-full resize-none bg-transparent px-5 text-ash-50 placeholder:text-ash-600 focus:outline-none disabled:cursor-not-allowed ${
-            isHero ? "pt-5 text-[1.05rem]" : "pt-4 text-[0.95rem]"
+          className={`block w-full resize-none bg-transparent px-4 text-fg placeholder:text-fg-3 focus:outline-none disabled:cursor-not-allowed ${
+            isHero ? "min-h-[3.25rem] pt-3.5 text-base leading-relaxed" : "pt-3 text-[0.9375rem] leading-normal"
           }`}
         />
 
-        <div className="flex items-center justify-between gap-3 px-3.5 pb-3 pt-2">
+        <div className="flex items-center justify-between gap-3 px-3 pb-2.5 pt-1">
           {PII_TOGGLE_ENABLED ? (
             <button
               type="button"
               onClick={() => setIncludePii((v) => !v)}
               aria-pressed={includePii}
               title="Include PII-flagged content (HR records, salary data). Excluded by default; every authorized use is written to the audit log."
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[0.72rem] font-medium transition-colors ${
+              className={`inline-flex h-7 items-center gap-1.5 rounded border px-2 text-xs font-medium transition-colors ${
                 includePii
-                  ? "border-warn/35 bg-warn/10 text-warn"
-                  : "border-line bg-ink-800 text-ash-500 hover:text-ash-300"
+                  ? "border-warn/50 bg-warn/10 text-warn"
+                  : "border-line text-fg-2 hover:border-line-strong hover:text-fg"
               }`}
             >
-              <EyeOff size={12} />
+              <EyeOff size={12} aria-hidden />
               {includePii ? "PII included" : "PII excluded"}
             </button>
           ) : (
@@ -147,9 +137,9 @@ export default function AskBar({
             <span />
           )}
 
-          <div className="flex items-center gap-2.5">
-            <span className="hidden text-[0.7rem] text-ash-600 sm:inline">
-              {running ? "Running…" : "Enter to send"}
+          <div className="flex items-center gap-3">
+            <span className="hidden text-xs text-fg-3 sm:inline">
+              {running ? "Running…" : "Enter to send · Shift+Enter for a new line"}
             </span>
 
             {running ? (
@@ -157,9 +147,9 @@ export default function AskBar({
                 type="button"
                 onClick={onCancel}
                 aria-label="Stop the running query"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-ink-800 text-ash-300 transition-colors hover:border-bad/50 hover:text-bad"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong text-fg-2 transition-colors hover:border-bad hover:text-bad"
               >
-                <Square size={13} className="fill-current" />
+                <Square size={12} className="fill-current" aria-hidden />
               </button>
             ) : (
               <button
@@ -167,42 +157,41 @@ export default function AskBar({
                 onClick={submit}
                 disabled={!value.trim() || disabled}
                 aria-label="Run the query"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-b from-gold-400 to-gold-500 text-ink-950 transition-all hover:shadow-[0_6px_20px_-8px_rgba(224,179,106,0.85)] disabled:cursor-not-allowed disabled:from-ink-700 disabled:to-ink-700 disabled:text-ash-600 disabled:shadow-none"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-accent text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-line disabled:text-fg-3"
               >
-                {disabled ? <Loader2 size={15} className="animate-spin" /> : <ArrowUp size={16} />}
+                {disabled ? (
+                  <Loader2 size={15} className="animate-spin" aria-hidden />
+                ) : (
+                  <ArrowUp size={16} aria-hidden />
+                )}
               </button>
             )}
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {isHero && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.12, duration: 0.35 }}
-          className="mt-5 flex flex-wrap justify-center gap-2"
-        >
-          {EXAMPLES.map((ex) => (
-            <button
-              key={ex.type}
-              type="button"
-              onClick={() => {
-                setValue(ex.query);
-                textareaRef.current?.focus();
-              }}
-              disabled={disabled}
-              className="group inline-flex items-center gap-2 rounded-full border border-line bg-ink-850/70 py-1.5 pl-2.5 pr-3.5 text-left transition-all hover:border-gold-600/45 hover:bg-ink-800 disabled:opacity-40"
-            >
-              <span className="rounded-full bg-gold-500/12 px-1.5 py-0.5 text-[0.62rem] font-semibold uppercase tracking-wider text-gold-400">
-                {ex.type}
-              </span>
-              <span className="max-w-[26ch] truncate text-[0.78rem] text-ash-300 group-hover:text-ash-50">
-                {ex.query}
-              </span>
-            </button>
-          ))}
-        </motion.div>
+        <div className="mt-6">
+          <h2 className="text-xs font-medium text-fg-3">Example questions</h2>
+          <ul className="mt-2 divide-y divide-line overflow-hidden rounded-md border border-line bg-surface">
+            {EXAMPLES.map((ex) => (
+              <li key={ex.type}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setValue(ex.query);
+                    textareaRef.current?.focus();
+                  }}
+                  disabled={disabled}
+                  className="group flex w-full flex-col gap-0.5 px-4 py-2.5 text-left transition-colors hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50 sm:flex-row sm:items-baseline sm:gap-4"
+                >
+                  <span className="w-24 shrink-0 text-xs text-fg-3">{ex.type}</span>
+                  <span className="text-sm text-fg-2 group-hover:text-fg">{ex.query}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

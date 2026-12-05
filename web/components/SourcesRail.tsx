@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { AlertTriangle, Calculator, FileSpreadsheet, FileText, Presentation } from "lucide-react";
 
 import { citationLabel, prettyFilename, type ParsedCitation } from "@/lib/citations";
@@ -23,26 +22,22 @@ function iconFor(citation: ParsedCitation): React.ElementType {
 export default function SourcesRail({ citations, highlighted }: SourcesRailProps) {
   if (!citations.length) {
     return (
-      <div className="panel px-4 py-5">
-        <div className="text-[0.72rem] font-semibold uppercase tracking-widest text-ash-500">
-          Sources
+      <section className="panel" aria-label="Sources">
+        <div className="panel-head">
+          <h2 className="panel-title">Sources</h2>
         </div>
-        <p className="mt-2 text-[0.8rem] leading-relaxed text-ash-500">
+        <p className="px-4 py-3 text-label leading-relaxed text-fg-2">
           No inline citations were parsed from this answer.
         </p>
-      </div>
+      </section>
     );
   }
 
   return (
-    <div className="panel overflow-hidden">
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <span className="text-[0.72rem] font-semibold uppercase tracking-widest text-ash-500">
-          Sources
-        </span>
-        <span className="font-mono text-[0.7rem] tabular-nums text-ash-500">
-          {citations.length}
-        </span>
+    <section className="panel overflow-hidden" aria-label="Sources">
+      <div className="panel-head">
+        <h2 className="panel-title">Sources</h2>
+        <span className="tabular text-xs text-fg-3">{citations.length}</span>
       </div>
 
       <ol className="divide-y divide-line">
@@ -52,24 +47,18 @@ export default function SourcesRail({ citations, highlighted }: SourcesRailProps
           const isHighlighted = highlighted === citation.index;
 
           return (
-            <motion.li
+            <li
               key={citation.index}
               id={`cite-${citation.index}`}
-              animate={
-                isHighlighted
-                  ? { backgroundColor: "rgba(224,179,106,0.10)" }
-                  : { backgroundColor: "rgba(0,0,0,0)" }
-              }
-              transition={{ duration: 0.35 }}
               // Offsets the sticky masthead when the answer links here.
-              className="scroll-mt-28 px-4 py-3 transition-colors hover:bg-white/[0.018]"
+              className={`scroll-mt-20 px-4 py-2.5 transition-colors duration-300 ${
+                isHighlighted ? "bg-accent/10" : "hover:bg-sunken"
+              }`}
             >
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-3">
                 <span
-                  className={`mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded text-[0.66rem] font-bold tabular-nums ${
-                    citation.isStale
-                      ? "bg-bad/15 text-bad"
-                      : "bg-gold-500/15 text-gold-400"
+                  className={`tabular mt-px w-5 shrink-0 text-right text-label font-semibold ${
+                    citation.isStale ? "text-bad" : "text-accent-ink"
                   }`}
                 >
                   {citation.index}
@@ -77,30 +66,28 @@ export default function SourcesRail({ citations, highlighted }: SourcesRailProps
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <Icon size={12} className="shrink-0 text-ash-500" />
-                    <span className="truncate text-[0.8rem] font-medium text-ash-50">
+                    <Icon size={14} className="shrink-0 text-fg-3" aria-hidden />
+                    <span className="truncate text-label font-medium text-fg">
                       {prettyFilename(citation.sourceFile)}
                     </span>
                   </div>
 
                   {label && (
-                    <div className="mt-0.5 truncate text-[0.73rem] text-ash-500">
-                      {label}
-                    </div>
+                    <div className="mt-0.5 truncate text-xs text-fg-3">{label}</div>
                   )}
 
                   {citation.isStale && (
-                    <div className="mt-1.5 inline-flex items-center gap-1 rounded bg-bad/10 px-1.5 py-0.5 text-[0.63rem] font-semibold uppercase tracking-wider text-bad">
-                      <AlertTriangle size={9} />
+                    <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-bad">
+                      <AlertTriangle size={12} aria-hidden />
                       Superseded
                     </div>
                   )}
                 </div>
               </div>
-            </motion.li>
+            </li>
           );
         })}
       </ol>
-    </div>
+    </section>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, FileText, ListChecks, TriangleAlert } from "lucide-react";
+import { ChevronDown, FileText, TriangleAlert } from "lucide-react";
 
 import type { ClaimCheck } from "@/lib/types";
 import {
@@ -22,21 +22,7 @@ const TONE_TEXT: Record<Tone, string> = {
   ok: "text-ok",
   warn: "text-warn",
   bad: "text-bad",
-  neutral: "text-ash-500",
-};
-
-const TONE_CHIP: Record<Tone, string> = {
-  ok: "text-ok bg-ok/10 border-ok/25",
-  warn: "text-warn bg-warn/10 border-warn/25",
-  bad: "text-bad bg-bad/10 border-bad/25",
-  neutral: "text-ash-300 bg-ink-800 border-line",
-};
-
-const TONE_RULE: Record<Tone, string> = {
-  ok: "border-ok/35",
-  warn: "border-warn/45",
-  bad: "border-bad/50",
-  neutral: "border-line-strong",
+  neutral: "text-fg-3",
 };
 
 function ClaimRow({ check }: { check: ClaimCheck }) {
@@ -46,81 +32,84 @@ function ClaimRow({ check }: { check: ClaimCheck }) {
   );
   const location = evidenceLocation(check);
 
+  // Two columns on a wide panel: the verdict in a fixed gutter, the statement
+  // and its evidence beside it, so a reader can run down the verdicts alone.
   return (
-    <li className={`border-l-2 pl-3.5 ${TONE_RULE[view.tone]}`} data-status={check.status}>
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-        <span
-          className={`rounded border px-1.5 py-px text-[0.64rem] font-semibold uppercase tracking-wider ${TONE_CHIP[view.tone]}`}
-        >
-          {view.label}
-        </span>
-        {view.method && (
-          <span className="text-[0.68rem] text-ash-500">via {view.method}</span>
-        )}
-        {/* Beside the verdict, not instead of it: the judge may still have
-            confirmed the statement. */}
-        {markers.map((marker) => (
-          <span
-            key={marker.label}
-            title={marker.title}
-            className="inline-flex items-center gap-1 text-[0.68rem] text-warn"
-          >
-            <TriangleAlert size={11} className="shrink-0" aria-hidden />
-            {marker.label}
-          </span>
-        ))}
+    <li
+      className="grid gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[7.5rem_minmax(0,1fr)]"
+      data-status={check.status}
+    >
+      <div className="flex flex-wrap items-baseline gap-x-2 sm:block">
+        <div className={`text-label font-semibold ${TONE_TEXT[view.tone]}`}>{view.label}</div>
+        {view.method && <div className="text-xs text-fg-3">via {view.method}</div>}
       </div>
 
-      <p className="mt-1.5 text-[0.84rem] leading-relaxed text-ash-50">{check.claim}</p>
+      <div className="min-w-0">
+        <p className="text-sm leading-relaxed text-fg">{check.claim}</p>
 
-      <p className={`mt-1 text-[0.76rem] leading-snug ${TONE_TEXT[view.tone]}`}>
-        {view.meaning}
-        {/* The checker's own reason is more specific than the generic meaning
-            whenever it says something beyond "every figure appears". */}
-        {check.reason && check.status !== "supported" && (
-          <span className="text-ash-500"> — {check.reason}</span>
-        )}
-      </p>
-
-      {check.numbers.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {check.numbers.map((figure, i) => {
-            const fv = figureView(figure);
-            return (
-              <span
-                key={`${figure.raw}-${i}`}
-                title={fv.title}
-                className={`inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[0.7rem] ${TONE_CHIP[fv.tone]}`}
-              >
-                <span className="font-mono tabular-nums">{figure.raw}</span>
-                <span className="opacity-80">{fv.label}</span>
-              </span>
-            );
-          })}
-        </div>
-      )}
-
-      {check.evidence ? (
-        <figure className="mt-2 rounded-md border border-line bg-ink-850/70 px-3 py-2">
-          <blockquote className="text-[0.78rem] italic leading-relaxed text-ash-300">
-            &ldquo;{check.evidence}&rdquo;
-          </blockquote>
-          {location && (
-            <figcaption className="mt-1.5 flex items-center gap-1.5 font-mono text-[0.66rem] text-ash-500">
-              <FileText size={10} className="shrink-0" />
-              <span className="truncate">{location}</span>
-            </figcaption>
+        <p className={`mt-0.5 text-label leading-snug ${TONE_TEXT[view.tone]}`}>
+          {view.meaning}
+          {/* The checker's own reason is more specific than the generic meaning
+              whenever it says something beyond "every figure appears". */}
+          {check.reason && check.status !== "supported" && (
+            <span className="text-fg-2"> — {check.reason}</span>
           )}
-        </figure>
-      ) : (
-        // A judge's verdict names its document without quoting a passage.
-        location && (
-          <p className="mt-1.5 flex items-center gap-1.5 font-mono text-[0.66rem] text-ash-500">
-            <FileText size={10} className="shrink-0" />
-            <span className="truncate">{location}</span>
-          </p>
-        )
-      )}
+        </p>
+
+        {/* Beside the verdict, not instead of it: the judge may still have
+            confirmed the statement. */}
+        {markers.length > 0 && (
+          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+            {markers.map((marker) => (
+              <span
+                key={marker.label}
+                title={marker.title}
+                className="inline-flex items-center gap-1 text-xs font-medium text-warn"
+              >
+                <TriangleAlert size={12} className="shrink-0" aria-hidden />
+                {marker.label}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {check.numbers.length > 0 && (
+          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
+            {check.numbers.map((figure, i) => {
+              const fv = figureView(figure);
+              return (
+                <span
+                  key={`${figure.raw}-${i}`}
+                  title={fv.title}
+                  className="inline-flex items-baseline gap-1.5"
+                >
+                  <span className="tabular font-mono text-fg">{figure.raw}</span>
+                  <span className={TONE_TEXT[fv.tone]}>{fv.label}</span>
+                </span>
+              );
+            })}
+          </div>
+        )}
+
+        {check.evidence ? (
+          <figure className="mt-2 rounded border border-line bg-sunken px-3 py-2">
+            <blockquote className="text-label leading-relaxed text-fg-2">
+              &ldquo;{check.evidence}&rdquo;
+            </blockquote>
+            {location && (
+              <figcaption className="mt-1 truncate text-xs text-fg-3">{location}</figcaption>
+            )}
+          </figure>
+        ) : (
+          // A judge's verdict names its document without quoting a passage.
+          location && (
+            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-fg-3">
+              <FileText size={12} className="shrink-0" aria-hidden />
+              <span className="truncate">{location}</span>
+            </p>
+          )
+        )}
+      </div>
     </li>
   );
 }
@@ -158,23 +147,22 @@ export default function ClaimChecks({ checks }: ClaimChecksProps) {
   ];
 
   return (
-    <section className="border-t border-line px-6 py-4" aria-label="Claim checks">
-      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-wider text-ash-500">
-          <ListChecks size={13} />
+    <section className="border-t border-line px-5 py-4 sm:px-6" aria-label="Claim checks">
+      <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className="text-label font-semibold text-fg">
           {counts.total} statement{counts.total === 1 ? "" : "s"} checked
-        </span>
+        </h2>
         {summary
           .filter(([n]) => n > 0)
           .map(([n, label, tone]) => (
-            <span key={label} className={`text-[0.72rem] tabular-nums ${TONE_TEXT[tone]}`}>
+            <span key={label} className={`tabular text-xs font-medium ${TONE_TEXT[tone]}`}>
               {n} {label}
             </span>
           ))}
       </div>
 
       {attention.length > 0 && (
-        <ul className="space-y-4">
+        <ul className="divide-y divide-line">
           {attention.map((c, i) => (
             <ClaimRow key={`a-${i}`} check={c} />
           ))}
@@ -182,22 +170,23 @@ export default function ClaimChecks({ checks }: ClaimChecksProps) {
       )}
 
       {supported.length > 0 && (
-        <div className={attention.length > 0 ? "mt-4" : ""}>
+        <div className={attention.length > 0 ? "mt-3 border-t border-line pt-3" : ""}>
           <button
             type="button"
             onClick={() => setShowSupported((v) => !v)}
             aria-expanded={showSupported}
-            className="inline-flex items-center gap-1 text-[0.74rem] font-medium text-ash-500 transition-colors hover:text-gold-400"
+            className="inline-flex items-center gap-1 text-label font-medium text-fg-2 transition-colors hover:text-fg"
           >
             <ChevronDown
-              size={12}
-              className={`transition-transform ${showSupported ? "rotate-180" : ""}`}
+              size={14}
+              aria-hidden
+              className={showSupported ? "rotate-180" : undefined}
             />
             {showSupported ? "Hide" : "Show"} {supported.length} supported statement
             {supported.length === 1 ? "" : "s"} and their evidence
           </button>
           {showSupported && (
-            <ul className="mt-3 space-y-4">
+            <ul className="mt-3 divide-y divide-line">
               {supported.map((c, i) => (
                 <ClaimRow key={`s-${i}`} check={c} />
               ))}

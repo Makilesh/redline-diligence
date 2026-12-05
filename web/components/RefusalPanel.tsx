@@ -1,7 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Hand, Lightbulb } from "lucide-react";
+import { CircleSlash } from "lucide-react";
 
 import type { QueryResponse } from "@/lib/types";
 
@@ -24,73 +23,46 @@ export default function RefusalPanel({ result }: RefusalPanelProps) {
   const attempts = result.rewrite_iterations + 1;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-      className="panel overflow-hidden"
-    >
-      <div className="h-px bg-gradient-to-r from-warn via-warn/25 to-transparent" />
+    <section className="panel overflow-hidden" aria-labelledby="refusal-title">
+      <div className="px-5 py-5 sm:px-6">
+        <h2 id="refusal-title" className="flex items-start gap-2 text-base font-semibold text-fg">
+          <CircleSlash size={16} className="mt-[3px] shrink-0 text-warn" aria-hidden />
+          Declined — the data room does not support an answer
+        </h2>
+        <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-fg-2">
+          Retrieval ran {attempts} time{attempts === 1 ? "" : "s"}, reformulating
+          the question between attempts, and no passage scored high enough to
+          ground an answer. Rather than assemble a plausible one from weak
+          context, the pipeline stopped.
+        </p>
 
-      <div className="px-6 py-6">
-        <div className="flex items-start gap-4">
-          <div className="mt-0.5 shrink-0 rounded-xl border border-warn/25 bg-warn/10 p-2.5 text-warn">
-            <Hand size={18} />
+        <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 border-t border-line pt-3">
+          <div>
+            <dt className="text-xs text-fg-3">Best context quality</dt>
+            <dd className="mt-0.5 text-sm font-semibold text-warn">{score.toFixed(2)}</dd>
           </div>
-
-          <div className="min-w-0 flex-1">
-            <h2 className="text-[1.02rem] font-semibold tracking-tight text-ash-50">
-              Declined — the data room does not support an answer
-            </h2>
-            <p className="mt-2 max-w-[62ch] text-[0.9rem] leading-relaxed text-ash-300">
-              Retrieval ran {attempts} time{attempts === 1 ? "" : "s"}, reformulating
-              the question between attempts, and no passage scored high enough to
-              ground an answer. Rather than assemble a plausible one from weak
-              context, the pipeline stopped.
-            </p>
-
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <div className="rounded-lg border border-line bg-ink-800 px-3 py-2">
-                <div className="text-[0.62rem] font-semibold uppercase tracking-widest text-ash-500">
-                  Best context quality
-                </div>
-                <div className="mt-0.5 text-[0.95rem] font-semibold tabular-nums text-warn">
-                  {score.toFixed(2)}
-                </div>
-              </div>
-              <div className="rounded-lg border border-line bg-ink-800 px-3 py-2">
-                <div className="text-[0.62rem] font-semibold uppercase tracking-widest text-ash-500">
-                  Retrieval attempts
-                </div>
-                <div className="mt-0.5 text-[0.95rem] font-semibold tabular-nums text-ash-50">
-                  {attempts}
-                </div>
-              </div>
-              <div className="rounded-lg border border-line bg-ink-800 px-3 py-2">
-                <div className="text-[0.62rem] font-semibold uppercase tracking-widest text-ash-500">
-                  Elapsed
-                </div>
-                <div className="mt-0.5 text-[0.95rem] font-semibold tabular-nums text-ash-50">
-                  {(result.total_latency_ms / 1000).toFixed(1)}s
-                </div>
-              </div>
-            </div>
+          <div>
+            <dt className="text-xs text-fg-3">Retrieval attempts</dt>
+            <dd className="mt-0.5 text-sm font-semibold text-fg">{attempts}</dd>
           </div>
-        </div>
+          <div>
+            <dt className="text-xs text-fg-3">Elapsed</dt>
+            <dd className="mt-0.5 text-sm font-semibold text-fg">
+              {(result.total_latency_ms / 1000).toFixed(1)}s
+            </dd>
+          </div>
+        </dl>
       </div>
 
-      <div className="border-t border-line bg-ink-850/60 px-6 py-4">
-        <div className="mb-2 flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-widest text-ash-500">
-          <Lightbulb size={12} />
-          What usually fixes this
-        </div>
-        <ul className="grid gap-1.5 text-[0.84rem] leading-relaxed text-ash-300 sm:grid-cols-2">
+      <div className="border-t border-line bg-sunken px-5 py-4 sm:px-6">
+        <h3 className="text-label font-semibold text-fg">What usually fixes this</h3>
+        <ul className="mt-2 grid list-disc gap-x-8 gap-y-1 pl-4 text-sm leading-relaxed text-fg-2 marker:text-fg-3 sm:grid-cols-2">
           <li>Name the document or section you expect the answer to be in.</li>
           <li>Ask for one fact at a time rather than a broad summary.</li>
           <li>Check that the relevant document has been indexed for this deal.</li>
           <li>Use the language of the filing — &ldquo;indemnification cap&rdquo;, not &ldquo;liability limit&rdquo;.</li>
         </ul>
       </div>
-    </motion.div>
+    </section>
   );
 }

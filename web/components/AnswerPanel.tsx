@@ -1,18 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
   BadgeCheck,
   CircleDashed,
-  Clock,
   FileWarning,
-  Gauge,
   Layers,
   Loader2,
-  RefreshCw,
   Scissors,
   SearchX,
   ShieldAlert,
@@ -49,7 +45,7 @@ const DRAFT_VERDICT = {
   icon: Loader2,
   label: "Drafting…",
   detail: "Unverified draft — replaced by the checked answer when validation finishes",
-  className: "text-ash-300 bg-ink-850/70 border-line",
+  className: "text-fg-2",
 } as const;
 
 /**
@@ -57,41 +53,34 @@ const DRAFT_VERDICT = {
  * never reads a missing or unrecognised status as a pass.
  */
 const VERDICT_STYLE: Record<AnswerVerdict["key"], { icon: React.ElementType; className: string }> = {
-  verified: { icon: BadgeCheck, className: "text-ok bg-ok/12 border-ok/30" },
-  partial: { icon: ShieldAlert, className: "text-warn bg-warn/12 border-warn/30" },
-  failed: { icon: ShieldX, className: "text-bad bg-bad/12 border-bad/30" },
-  no_claims: { icon: CircleDashed, className: "text-ash-300 bg-ink-850/70 border-line" },
-  unknown: { icon: ShieldQuestion, className: "text-warn bg-warn/12 border-warn/30" },
-  not_found: { icon: SearchX, className: "text-warn bg-warn/12 border-warn/30" },
+  verified: { icon: BadgeCheck, className: "text-ok" },
+  partial: { icon: ShieldAlert, className: "text-warn" },
+  failed: { icon: ShieldX, className: "text-bad" },
+  no_claims: { icon: CircleDashed, className: "text-fg-2" },
+  unknown: { icon: ShieldQuestion, className: "text-warn" },
+  not_found: { icon: SearchX, className: "text-warn" },
 };
 
 function Metric({
-  icon: Icon,
   label,
   value,
   tone = "default",
 }: {
-  icon: React.ElementType;
   label: string;
   value: string;
   tone?: "default" | "good" | "warn" | "bad";
 }) {
   const toneClass = {
-    default: "text-ash-50",
+    default: "text-fg",
     good: "text-ok",
     warn: "text-warn",
     bad: "text-bad",
   }[tone];
 
   return (
-    <div className="flex items-center gap-2">
-      <Icon size={13} className="shrink-0 text-ash-500" />
-      <span className="text-[0.7rem] uppercase tracking-wider text-ash-500">
-        {label}
-      </span>
-      <span className={`text-[0.82rem] font-semibold tabular-nums ${toneClass}`}>
-        {value}
-      </span>
+    <div className="flex items-baseline gap-1.5">
+      <dt className="text-xs text-fg-3">{label}</dt>
+      <dd className={`text-label font-semibold ${toneClass}`}>{value}</dd>
     </div>
   );
 }
@@ -135,55 +124,45 @@ export default function AnswerPanel({
     confidence >= 75 ? "good" : confidence >= 45 ? "warn" : "bad";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-      className="panel overflow-hidden"
-    >
-      {/* Gold hairline along the top edge — groups the answer as the primary
-          surface without adding another border weight. */}
-      <div className="h-px bg-gradient-to-r from-gold-500 via-gold-500/25 to-transparent" />
-
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line px-6 py-3.5">
+    <article className="panel overflow-hidden" aria-label="Answer">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-5 py-3">
         <div
-          className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${verdict.className}`}
+          className={`inline-flex items-center gap-1.5 ${verdict.className}`}
           title={verdict.detail}
         >
-          <VerdictIcon size={14} className={isDraft ? "animate-spin" : undefined} />
-          <span className="text-[0.74rem] font-semibold tracking-wide">
-            {verdict.label}
-          </span>
+          <VerdictIcon
+            size={16}
+            className={isDraft ? "animate-spin" : undefined}
+            aria-hidden
+          />
+          <span className="text-sm font-semibold">{verdict.label}</span>
         </div>
 
         {isDraft ? (
-          <span className="text-[0.74rem] text-ash-500">{verdict.detail}</span>
+          <span className="text-xs text-fg-3">{verdict.detail}</span>
         ) : result && (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
           {/* A score on "the documents do not say" reads as confidence that
               they do not, which nothing measured (Decision 112). */}
           {result.outcome !== "not_found" && (
             <Metric
-              icon={Gauge}
               label="Confidence"
               value={`${confidence}%`}
               tone={confidenceTone}
             />
           )}
           <Metric
-            icon={Clock}
             label="Latency"
             value={`${(result.total_latency_ms / 1000).toFixed(1)}s`}
           />
           {result.rewrite_iterations > 0 && (
             <Metric
-              icon={RefreshCw}
               label="Rewrites"
               value={String(result.rewrite_iterations)}
               tone="warn"
             />
           )}
-        </div>
+        </dl>
         )}
       </div>
 
@@ -196,8 +175,8 @@ export default function AnswerPanel({
         verdict.key === "not_found") && (
         <p
           role="note"
-          className={`border-b border-line px-6 py-2.5 text-[0.8rem] leading-snug ${
-            verdict.key === "failed" ? "bg-bad/[0.06] text-bad" : "bg-warn/[0.06] text-warn"
+          className={`border-b border-line px-5 py-2.5 text-label leading-snug ${
+            verdict.key === "failed" ? "bg-bad/[0.06] text-bad" : "bg-warn/[0.07] text-warn"
           }`}
         >
           {verdict.detail}
@@ -210,16 +189,16 @@ export default function AnswerPanel({
       {injection && (
         <p
           role="note"
-          className={`flex items-start gap-2 border-b border-line px-6 py-2.5 text-[0.78rem] leading-snug ${
-            injection.tone === "warn" ? "bg-warn/[0.06] text-warn" : "text-ash-300"
+          className={`flex items-start gap-2 border-b border-line px-5 py-2.5 text-label leading-snug ${
+            injection.tone === "warn" ? "bg-warn/[0.07] text-warn" : "text-fg-2"
           }`}
         >
-          <FileWarning size={13} className="mt-0.5 shrink-0" aria-hidden />
+          <FileWarning size={14} className="mt-px shrink-0" aria-hidden />
           <span>{injection.text}</span>
         </p>
       )}
 
-      <div className={`answer-body px-6 py-6 ${isDraft ? "opacity-80" : ""}`}>
+      <div className={`answer-body px-5 py-5 sm:px-6 ${isDraft ? "text-fg-2" : ""}`}>
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
@@ -243,13 +222,13 @@ export default function AnswerPanel({
               // `javascript:` and `data:` URLs; anything that is not plainly
               // web or mail is rendered as text rather than as a link to "".
               if (!href || !/^(https?:|mailto:)/i.test(href)) {
-                return <span className="text-ash-300">{children}</span>;
+                return <span className="text-fg-2">{children}</span>;
               }
               return (
                 <a
                   href={href}
                   title={href}
-                  className="text-gold-400 underline underline-offset-2 hover:text-gold-300"
+                  className="text-accent-ink underline underline-offset-2 hover:no-underline"
                   target="_blank"
                   rel="noreferrer noopener nofollow"
                   {...props}
@@ -262,7 +241,7 @@ export default function AnswerPanel({
             // in an answer steered by a planted document could send data out
             // (Decision 76). Answers never need images: show the alt text.
             img({ alt }) {
-              return alt ? <span className="text-ash-300">{alt}</span> : null;
+              return alt ? <span className="text-fg-2">{alt}</span> : null;
             },
             // Wide financial tables must scroll inside their own container —
             // otherwise a ten-column comparison scrolls the whole page sideways.
@@ -285,9 +264,9 @@ export default function AnswerPanel({
       {result?.answer_truncated && (
         <p
           role="note"
-          className="-mt-2 flex items-center gap-2 px-6 pb-4 text-[0.78rem] leading-snug text-warn"
+          className="-mt-2 flex items-center gap-2 px-5 pb-4 text-label leading-snug text-warn sm:px-6"
         >
-          <Scissors size={12} className="shrink-0" aria-hidden />
+          <Scissors size={13} className="shrink-0" aria-hidden />
           Cut off here: the model reached its output limit, so the answer is incomplete.
         </p>
       )}
@@ -298,9 +277,9 @@ export default function AnswerPanel({
         <p
           role="note"
           aria-label="Evidence left out"
-          className="-mt-2 flex items-start gap-2 px-6 pb-4 text-[0.78rem] leading-snug text-warn"
+          className="-mt-2 flex items-start gap-2 px-5 pb-4 text-label leading-snug text-warn sm:px-6"
         >
-          <Layers size={12} className="mt-0.5 shrink-0" aria-hidden />
+          <Layers size={13} className="mt-0.5 shrink-0" aria-hidden />
           {evidenceCutNote(result.evidence_cut)}
         </p>
       )}
@@ -313,25 +292,21 @@ export default function AnswerPanel({
       {result && result.hallucination_flags.length > 0 && (
         <details
           open={result.claim_checks.length === 0}
-          className="group border-t border-line bg-bad/[0.04] px-6 py-4"
+          className="group border-t border-line px-5 py-3 sm:px-6"
         >
-          <summary className="flex cursor-pointer list-none items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-wider text-bad">
-            <ShieldAlert size={13} />
+          <summary className="cursor-pointer text-label font-semibold text-bad marker:text-fg-3">
             {result.hallucination_flags.length} validator note
             {result.hallucination_flags.length === 1 ? "" : "s"}
           </summary>
-          <ul className="mt-2.5 space-y-1.5">
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-fg-3">
             {result.hallucination_flags.map((flag, i) => (
-              <li
-                key={i}
-                className="border-l-2 border-bad/40 pl-3 text-[0.82rem] leading-relaxed text-ash-300"
-              >
+              <li key={i} className="text-sm leading-relaxed text-fg-2">
                 {flag}
               </li>
             ))}
           </ul>
         </details>
       )}
-    </motion.div>
+    </article>
   );
 }

@@ -67,9 +67,9 @@ const STATUS_TEXT: Record<ChecklistStatus, string> = {
 };
 
 const STATUS_STYLE: Record<ChecklistStatus, string> = {
-  found: "bg-ok/80 text-ink-950",
-  unclear: "bg-warn/25 text-warn",
-  not_found: "bg-ink-750 text-ash-600",
+  found: "bg-ok text-surface",
+  unclear: "bg-warn/20 text-warn",
+  not_found: "border border-line bg-sunken text-fg-3",
 };
 
 const STATUS_MARK: Record<ChecklistStatus, string> = { found: "●", unclear: "?", not_found: "·" };
@@ -102,11 +102,11 @@ function Passage({ passage, label }: { passage: ChecklistPassage; label: string 
     <figure className="mt-2">
       <blockquote
         aria-label={label}
-        className="whitespace-pre-wrap border-l-2 border-gold-700 pl-2.5 text-[0.74rem] leading-relaxed text-ash-50"
+        className="whitespace-pre-wrap border-l border-line-strong pl-3 text-label leading-relaxed text-fg"
       >
         {passage.text}
       </blockquote>
-      {location && <figcaption className="mt-1 text-[0.66rem] text-ash-500">{location}</figcaption>}
+      {location && <figcaption className="mt-1 text-xs text-fg-3">{location}</figcaption>}
     </figure>
   );
 }
@@ -120,14 +120,14 @@ function CellDetail({ row, item, cell }: { row: ChecklistRow; item: ChecklistCol
         : "Not found — the closest passage is shown";
   return (
     <section aria-label="Selected cell" className="border-t border-line px-4 py-3">
-      <p className="text-[0.75rem] text-ash-300">
-        <span className="font-medium text-ash-50">{item.label}</span> ·{" "}
+      <p className="text-label text-fg-2">
+        <span className="font-medium text-fg">{item.label}</span> ·{" "}
         <span title={row.source_file}>{prettyFilename(row.source_file)}</span>
       </p>
-      <p className="mt-0.5 text-[0.68rem] leading-snug text-ash-500">{item.question}</p>
+      <p className="mt-0.5 text-xs leading-snug text-fg-3">{item.question}</p>
       <p
-        className={`mt-1.5 text-[0.7rem] font-semibold uppercase tracking-wider ${
-          cell.status === "found" ? "text-ok" : cell.status === "unclear" ? "text-warn" : "text-ash-500"
+        className={`mt-1.5 text-xs font-semibold ${
+          cell.status === "found" ? "text-ok" : cell.status === "unclear" ? "text-warn" : "text-fg-3"
         }`}
       >
         {verdict}
@@ -135,10 +135,10 @@ function CellDetail({ row, item, cell }: { row: ChecklistRow; item: ChecklistCol
       {cell.passage ? (
         <Passage passage={cell.passage} label="Evidence passage" />
       ) : (
-        <p className="mt-1.5 text-[0.72rem] text-ash-500">No passage of this contract was retrieved.</p>
+        <p className="mt-1.5 text-xs text-fg-3">No passage of this contract was retrieved.</p>
       )}
       {cell.alternates.length > 0 && (
-        <details className="mt-2 text-[0.7rem] text-ash-300">
+        <details className="mt-2 text-xs text-fg-2">
           <summary className="cursor-pointer">
             {plural(cell.alternates.length, "other passage")}
           </summary>
@@ -165,13 +165,13 @@ function Grid({ report }: { report: ChecklistReport }) {
 
   return (
     <div>
-      <div className="border-b border-line px-4 py-3 text-[0.75rem] leading-relaxed text-ash-300">
+      <div className="border-b border-line px-4 py-3 text-label leading-relaxed text-fg-2">
         {plural(report.rows.length, "contract")} × {plural(report.items.length, "item")}
         {" · "}
         <span className="text-ok">{totals.found} found</span> · <span className="text-warn">{totals.unclear} unclear</span>{" "}
         · {totals.not_found} not found
         {report.truncated && (
-          <div role="status" className="mt-1.5 flex items-start gap-1 text-[0.7rem] text-warn">
+          <div role="status" className="mt-1.5 flex items-start gap-1 text-xs text-warn">
             <TriangleAlert size={11} className="mt-0.5 shrink-0" aria-hidden />
             <span>
               Partial: checked {report.documents_checked} of{" "}
@@ -185,14 +185,14 @@ function Grid({ report }: { report: ChecklistReport }) {
       </div>
 
       {report.rows.length === 0 ? (
-        <p className="px-4 py-4 text-[0.78rem] leading-relaxed text-ash-500">
+        <p className="px-4 py-4 text-label leading-relaxed text-fg-3">
           {report.documents_total
             ? "No document of this deal reads as a contract."
             : "Nothing is indexed for this deal yet."}
         </p>
       ) : (
         <div className="overflow-x-auto px-2 py-2">
-          <table className="border-separate border-spacing-0.5 text-[0.62rem]">
+          <table className="border-separate border-spacing-0.5 text-xs">
             <caption className="sr-only">Checklist: contracts by item</caption>
             <thead>
               <tr>
@@ -200,7 +200,7 @@ function Grid({ report }: { report: ChecklistReport }) {
                   Contract
                 </th>
                 {report.items.map((item) => (
-                  <th key={item.id} scope="col" className="px-0.5 font-mono font-normal text-ash-500">
+                  <th key={item.id} scope="col" className="px-0.5 font-mono font-normal text-fg-3">
                     <abbr title={item.label} className="no-underline">
                       {shortLabel(item)}
                     </abbr>
@@ -214,7 +214,7 @@ function Grid({ report }: { report: ChecklistReport }) {
                   <th
                     scope="row"
                     title={row.source_file}
-                    className="max-w-[8rem] truncate pr-1.5 text-left text-[0.68rem] font-normal text-ash-300"
+                    className="max-w-[8rem] truncate pr-1.5 text-left text-xs font-normal text-fg-2"
                   >
                     {prettyFilename(row.source_file)}
                   </th>
@@ -229,8 +229,8 @@ function Grid({ report }: { report: ChecklistReport }) {
                           aria-pressed={isSelected}
                           aria-label={`${item.label} in ${prettyFilename(row.source_file)}: ${STATUS_TEXT[cell.status]}`}
                           title={`${item.label}: ${STATUS_TEXT[cell.status]}`}
-                          className={`h-5 w-6 rounded text-[0.65rem] leading-none ${STATUS_STYLE[cell.status]} ${
-                            isSelected ? "ring-1 ring-gold-400" : ""
+                          className={`h-5 w-6 rounded text-xs leading-none ${STATUS_STYLE[cell.status]} ${
+                            isSelected ? "ring-1 ring-accent" : ""
                           }`}
                         >
                           {STATUS_MARK[cell.status]}
@@ -242,7 +242,7 @@ function Grid({ report }: { report: ChecklistReport }) {
               ))}
             </tbody>
           </table>
-          <p className="mt-1.5 px-1 text-[0.62rem] text-ash-500">
+          <p className="mt-1.5 px-1 text-xs text-fg-3">
             ● found · ? unclear · · not found. Select a cell for its passage.
           </p>
         </div>
@@ -253,7 +253,7 @@ function Grid({ report }: { report: ChecklistReport }) {
       )}
 
       {report.excluded_total > 0 && (
-        <p className="border-t border-line px-4 py-3 text-[0.68rem] leading-relaxed text-ash-500">
+        <p className="border-t border-line px-4 py-3 text-xs leading-relaxed text-fg-3">
           Not in the grid: {plural(report.excluded_total, "document")} that{" "}
           {report.excluded_total === 1 ? "is not a contract" : "are not contracts"}
           {report.documents_excluded.length > 0 &&
@@ -290,17 +290,17 @@ export default function ChecklistPanel({ dealId, active = true, load = getCheckl
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   if (!dealId) {
-    return <p className="px-4 py-5 text-[0.8rem] text-ash-500">Select a deal to check its contracts.</p>;
+    return <p className="px-4 py-5 text-label text-fg-3">Select a deal to check its contracts.</p>;
   }
   if (state.phase === "ready") return <Grid report={state.report} />;
   if (state.phase === "error") {
     return (
-      <div role="alert" className="px-4 py-5 text-[0.8rem] leading-relaxed text-ash-300">
+      <div role="alert" className="px-4 py-5 text-label leading-relaxed text-fg-2">
         The checklist grid could not be loaded.{" "}
         <button
           type="button"
           onClick={retry}
-          className="font-medium text-gold-400 underline-offset-2 hover:underline"
+          className="font-medium text-accent-ink underline underline-offset-2 hover:no-underline"
         >
           Try again
         </button>
@@ -308,7 +308,7 @@ export default function ChecklistPanel({ dealId, active = true, load = getCheckl
     );
   }
   return (
-    <p className="flex items-center gap-2 px-4 py-5 text-[0.8rem] text-ash-500" role="status">
+    <p className="flex items-center gap-2 px-4 py-5 text-label text-fg-3" role="status">
       <ListChecks size={12} aria-hidden />
       Checking every contract against the checklist…
     </p>

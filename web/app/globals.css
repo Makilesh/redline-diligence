@@ -3,157 +3,184 @@
 /* ==========================================================================
    Design tokens
 
-   Carried forward from the Streamlit build's palette (app/styles.py): a deep
-   ink canvas with one warm gold accent. The constraint that shaped it still
-   holds — colour carries meaning here (validated / warning / failed / refused),
-   so it is spent on state rather than decoration, and the accent is reserved
-   for actions, focus, and provenance.
+   A review workstation, not a landing page: flat surfaces, hairline borders,
+   one accent, and colour spent on state (supported / warning / contradicted /
+   refused) rather than decoration. The accent is a brass carried over from
+   the original build; it marks actions, focus, the current selection and
+   provenance (citation numbers), nothing else.
 
-   The page commits to dark. This is a tool for reading dense financial and
-   legal text in long sessions, and the palette is tuned for that rather than
-   split across two half-tuned themes.
+   Light and dark follow the OS setting. Every token below is a semantic role,
+   so components never name a mode: `bg-surface`, `text-fg-2`, `text-warn`.
+   Text tokens are tuned for WCAG AA on both `canvas` and `surface`.
    ========================================================================== */
 
-@theme {
-  --color-ink-950: #06080c;
-  --color-ink-900: #0b0e14;
-  --color-ink-850: #101420;
-  --color-ink-800: #151a27;
-  --color-ink-750: #1a2030;
-  --color-ink-700: #212838;
-  --color-ink-600: #2b3346;
+@theme inline {
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-sunken: var(--c-sunken);
+  --color-raised: var(--c-raised);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
 
-  --color-line: #212739;
-  --color-line-strong: #303950;
+  --color-fg: var(--c-fg);
+  --color-fg-2: var(--c-fg-2);
+  --color-fg-3: var(--c-fg-3);
 
-  --color-ash-50: #e8ebf2;
-  --color-ash-300: #98a1b5;
-  --color-ash-500: #68718a;
-  --color-ash-600: #4d5568;
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-on-accent: var(--c-on-accent);
 
-  --color-gold-300: #f6dcae;
-  --color-gold-400: #f2cb86;
-  --color-gold-500: #e0b36a;
-  --color-gold-600: #c29750;
-  --color-gold-700: #8a6e3f;
-
-  --color-ok: #4fbf87;
-  --color-warn: #e5ac5e;
-  --color-bad: #e8695f;
-  --color-info: #6fa8dc;
-  --color-violet: #8b7fe8;
+  --color-ok: var(--c-ok);
+  --color-warn: var(--c-warn);
+  --color-bad: var(--c-bad);
+  --color-info: var(--c-info);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas,
     monospace;
 
-  --radius-card: 14px;
-  --radius-pill: 999px;
+  /* Type scale. 12px is the floor and is for metadata only; list rows and
+     panel content use 13-14px; the answer reads at 16px. */
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.45;
 }
 
 :root {
-  color-scheme: dark;
-  --glow: rgba(224, 179, 106, 0.16);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -18px rgba(0, 0, 0, 0.7);
+  color-scheme: light;
+  --c-canvas: #f4f3ef;
+  --c-surface: #ffffff;
+  --c-sunken: #f6f5f1;
+  --c-raised: #ffffff;
+  --c-line: #e3e1db;
+  --c-line-strong: #cbc8bf;
+
+  --c-fg: #16181b;
+  --c-fg-2: #454a52;
+  --c-fg-3: #62676f;
+
+  --c-accent: #835b12;
+  --c-accent-ink: #7a5410;
+  --c-on-accent: #ffffff;
+
+  --c-ok: #1d7347;
+  --c-warn: #8f5500;
+  --c-bad: #b3261e;
+  --c-info: #1f5d9e;
+
+  --panel-edge: 0 1px 2px rgba(20, 20, 15, 0.04);
+  --menu-shadow: 0 8px 24px -12px rgba(20, 20, 15, 0.18), 0 1px 2px rgba(20, 20, 15, 0.05);
 }
 
-* {
-  border-color: var(--color-line);
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --c-canvas: #0f1114;
+    --c-surface: #16191e;
+    --c-sunken: #121418;
+    --c-raised: #1c2026;
+    --c-line: #272b33;
+    --c-line-strong: #383d47;
+
+    --c-fg: #e7e9ec;
+    --c-fg-2: #afb5bf;
+    --c-fg-3: #8d949f;
+
+    --c-accent: #d4ad66;
+    --c-accent-ink: #dfbb79;
+    --c-on-accent: #17130a;
+
+    --c-ok: #5fc391;
+    --c-warn: #e3ab5e;
+    --c-bad: #f07a70;
+    --c-info: #84b3e2;
+
+    --panel-edge: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    --menu-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.6);
+  }
 }
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
 }
 
 body {
-  background: var(--color-ink-950);
-  color: var(--color-ash-50);
+  background: var(--color-canvas);
+  color: var(--color-fg);
   font-family: var(--font-sans);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   min-height: 100vh;
 }
 
-/* --------------------------------------------------------------------------
-   Ambient canvas
-
-   A near-black page reads flat and cheap on a large monitor. Two fixed layers
-   fix that without becoming decoration: a wide, very low-opacity gold bloom
-   behind the masthead, and a fine grain that breaks up the banding a large
-   gradient shows on 8-bit panels.
-   -------------------------------------------------------------------------- */
-.canvas-glow {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  /* These three layers never change. Promoting them to their own compositor
-     layer keeps scrolling content from dragging them through a repaint. */
-  transform: translateZ(0);
-  background:
-    radial-gradient(1100px 520px at 15% -10%, var(--glow), transparent 68%),
-    radial-gradient(900px 420px at 88% 4%, rgba(139, 127, 232, 0.09), transparent 70%);
-}
-
-.canvas-grain {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.022;
-  transform: translateZ(0);
-  /* No `mix-blend-mode` here, deliberately. Blending a full-viewport fixed
-     layer forces the entire stacking context to recomposite on every scroll
-     frame, which showed up as visible repaint lag under the two backdrop-blur
-     bars. On a near-black canvas the overlay blend was contributing almost
-     nothing anyway, so plain opacity buys the same texture for free. */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* A hairline grid, visible only near the top of the page. Reads as graph paper
-   under the masthead and fades out before it can compete with content. */
-.canvas-grid {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  transform: translateZ(0);
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: linear-gradient(to bottom, black, transparent 42%);
-  -webkit-mask-image: linear-gradient(to bottom, black, transparent 42%);
+/* Figures line up in every table, count and timer. */
+.tabular,
+table,
+dd,
+code {
+  font-variant-numeric: tabular-nums;
 }
 
 /* --------------------------------------------------------------------------
    Surfaces
+
+   One raised level for panels (1px border, no gradient), one for menus and
+   hover cards. Shadows stay soft and low; in dark mode depth comes from the
+   border and a faint top edge instead.
    -------------------------------------------------------------------------- */
+@layer components {
 .panel {
-  background: linear-gradient(
-    180deg,
-    var(--color-ink-850),
-    var(--color-ink-900)
-  );
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  border-radius: 6px;
+  box-shadow: var(--panel-edge);
+}
+
+.menu {
+  background: var(--color-raised);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 6px;
+  box-shadow: var(--menu-shadow);
+}
+
+/* The standard header row of a panel: a sentence-case title, a count. */
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.panel-title {
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-fg);
 }
 
 /* --------------------------------------------------------------------------
    Answer typography
 
-   The answer is the product. It gets a wider measure, looser leading and
-   tabular figures — a due-diligence answer is mostly numbers, and proportional
-   digits make columns of them impossible to scan.
+   The answer is the product: 16px, a 72ch measure, tabular figures. Headings
+   are set by weight and size, not by colour or capitals.
    -------------------------------------------------------------------------- */
 .answer-body {
-  font-size: 1.005rem;
-  line-height: 1.78;
-  color: var(--color-ash-50);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--color-fg);
   font-variant-numeric: tabular-nums;
+}
+
+/* Prose keeps a reading measure; tables may use the panel's full width. */
+.answer-body > :not(.table-scroll) {
+  max-width: 72ch;
 }
 
 .answer-body > *:first-child {
@@ -161,45 +188,33 @@ body {
 }
 
 .answer-body p {
-  margin: 0 0 1.05rem;
+  margin: 0 0 1rem;
 }
 
 .answer-body h1,
 .answer-body h2,
 .answer-body h3,
 .answer-body h4 {
-  font-size: 0.83rem;
-  font-weight: 660;
-  letter-spacing: 0.075em;
-  text-transform: uppercase;
-  color: var(--color-gold-400);
-  margin: 1.9rem 0 0.75rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-fg);
+  margin: 1.75rem 0 0.5rem;
+}
+
+.answer-body h3,
+.answer-body h4 {
+  font-size: 1rem;
 }
 
 .answer-body ul,
 .answer-body ol {
-  margin: 0 0 1.05rem;
-  padding-left: 1.3rem;
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
 }
 
 .answer-body ul {
-  list-style: none;
-  padding-left: 1.15rem;
-}
-
-.answer-body ul > li {
-  position: relative;
-}
-
-.answer-body ul > li::before {
-  content: "";
-  position: absolute;
-  left: -0.95rem;
-  top: 0.68em;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--color-gold-600);
+  list-style: disc;
 }
 
 .answer-body ol {
@@ -207,159 +222,122 @@ body {
 }
 
 .answer-body li {
-  margin-bottom: 0.5rem;
-  line-height: 1.72;
+  margin-bottom: 0.375rem;
+}
+
+.answer-body li::marker {
+  color: var(--color-fg-3);
 }
 
 .answer-body strong {
-  color: #fff;
-  font-weight: 640;
+  font-weight: 600;
+  color: var(--color-fg);
 }
 
 .answer-body blockquote {
-  margin: 0 0 1.05rem;
-  padding: 0.1rem 0 0.1rem 1rem;
-  border-left: 2px solid var(--color-gold-700);
-  color: var(--color-ash-300);
+  margin: 0 0 1rem;
+  padding-left: 0.875rem;
+  border-left: 1px solid var(--color-line-strong);
+  color: var(--color-fg-2);
 }
 
 .answer-body code {
   font-family: var(--font-mono);
-  font-size: 0.86em;
-  background: var(--color-ink-800);
+  font-size: 0.875em;
+  background: var(--color-sunken);
   border: 1px solid var(--color-line);
-  border-radius: 5px;
-  padding: 0.1rem 0.36rem;
-  color: var(--color-gold-300);
+  border-radius: 3px;
+  padding: 0.05rem 0.3rem;
 }
 
-/* Tables are the most information-dense thing an answer contains, so they get
-   a real treatment rather than inheriting prose defaults. */
+/* Tables are the densest thing an answer holds. They break out of the prose
+   measure and scroll inside their own frame. */
 .answer-body .table-scroll {
   overflow-x: auto;
-  margin: 0 0 1.15rem;
+  margin: 0 0 1.125rem;
   border: 1px solid var(--color-line);
-  border-radius: 10px;
+  border-radius: 4px;
 }
 
 .answer-body table {
   border-collapse: collapse;
   width: 100%;
   font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
 }
 
 .answer-body thead {
-  background: var(--color-ink-800);
+  background: var(--color-sunken);
 }
 
 .answer-body th {
   text-align: left;
-  font-size: 0.68rem;
-  font-weight: 660;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ash-300);
-  padding: 0.6rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-fg-2);
+  padding: 0.5rem 0.75rem;
   white-space: nowrap;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .answer-body td {
-  padding: 0.55rem 0.85rem;
+  padding: 0.5rem 0.75rem;
   border-top: 1px solid var(--color-line);
 }
 
-.answer-body tbody tr:hover {
-  background: rgba(255, 255, 255, 0.018);
+.answer-body tr > :not(:first-child) {
+  text-align: right;
+}
+
+.answer-body tbody tr:first-child td {
+  border-top: 0;
 }
 
 /* --------------------------------------------------------------------------
-   Citation pills
+   Citation markers
 
-   Rendered as superscript numbers inline. Sized so a run of them in one
-   sentence does not push the line height around.
+   Superscript numbers in the accent, sized so a run of them does not move
+   the line height.
    -------------------------------------------------------------------------- */
 .cite-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.15rem;
-  height: 1.15rem;
-  padding: 0 0.28rem;
-  margin: 0 0.09rem;
-  border-radius: 5px;
-  font-size: 0.66rem;
-  font-weight: 660;
+  display: inline-block;
+  min-width: 1.1rem;
+  padding: 0 0.2rem;
+  margin: 0 0.06rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.05rem;
+  text-align: center;
+  vertical-align: 0.35em;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
-  vertical-align: 0.42em;
-  background: color-mix(in srgb, var(--color-gold-500) 17%, transparent);
-  color: var(--color-gold-300);
-  border: 1px solid color-mix(in srgb, var(--color-gold-500) 34%, transparent);
-  cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease, transform 0.14s ease;
+  color: var(--color-accent-ink);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
   text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .cite-pill:hover {
-  background: var(--color-gold-500);
-  color: #241b08;
-  transform: translateY(-1px);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .cite-pill-stale {
-  background: color-mix(in srgb, var(--color-bad) 16%, transparent);
   color: var(--color-bad);
-  border-color: color-mix(in srgb, var(--color-bad) 38%, transparent);
+  border-color: color-mix(in srgb, var(--color-bad) 45%, transparent);
+  background: color-mix(in srgb, var(--color-bad) 8%, transparent);
 }
 
 .cite-pill-stale:hover {
   background: var(--color-bad);
-  color: #2b0d0b;
+  color: var(--color-surface);
+}
 }
 
-/* --------------------------------------------------------------------------
-   Motion
-   -------------------------------------------------------------------------- */
-@keyframes shimmer {
-  0% {
-    background-position: -220% 0;
-  }
-  100% {
-    background-position: 220% 0;
-  }
-}
-
-/* Applied to a stage row while its agent is still running. */
-.is-running {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--color-gold-500) 9%, transparent) 46%,
-    transparent 92%
-  );
-  background-size: 220% 100%;
-  animation: shimmer 1.9s ease-in-out infinite;
-}
-
-@keyframes pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-gold-500) 45%, transparent);
-  }
-  70% {
-    box-shadow: 0 0 0 7px transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-}
-
-.pulse-ring {
-  animation: pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* Respect the OS setting. The shimmer and typewriter are affordances, not
-   information — everything they convey is also stated in text. */
+/* Respect the OS setting. Nothing here carries information through motion;
+   the running stage is also named in text and announced. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -368,13 +346,10 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-  html {
-    scroll-behavior: auto;
-  }
 }
 
 /* --------------------------------------------------------------------------
-   Chrome
+   Browser surfaces
    -------------------------------------------------------------------------- */
 ::-webkit-scrollbar {
   width: 10px;
@@ -386,24 +361,27 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-ink-700);
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--color-ink-950);
+  background: var(--color-line-strong);
+  border-radius: 5px;
+  border: 2px solid var(--color-canvas);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-gold-700);
+  background: var(--color-fg-3);
 }
 
-/* Streamlit's default focus ring was invisible on this canvas, which made the
-   old app unusable by keyboard. Do not let that regress. */
+/* Keyboard focus must be visible on every surface in both modes. */
 :focus-visible {
-  outline: 2px solid var(--color-gold-500);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-gold-500) 30%, transparent);
-  color: #fff;
+  background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+  color: var(--color-fg);
+}
+
+textarea {
+  caret-color: var(--color-accent);
 }

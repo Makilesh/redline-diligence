@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { FileWarning, GitCompare, Globe, Loader2, ShieldCheck, Trash2, Upload } from "lucide-react";
 
 import type { DataHandling, Deal, VersionCandidate } from "@/lib/types";
@@ -35,7 +34,7 @@ function DataHandlingNotice({ dataHandling }: { dataHandling: DataHandling | nul
   if (!text) return null;
   return (
     <div className="border-t border-warn/30 bg-warn/[0.05] px-4 py-3" role="note" aria-label="Where uploaded text goes">
-      <p className="flex items-start gap-2 text-[0.7rem] leading-relaxed text-warn">
+      <p className="flex items-start gap-2 text-xs leading-relaxed text-warn">
         <Globe size={12} className="mt-0.5 shrink-0" aria-hidden />
         <span>{text}</span>
       </p>
@@ -63,16 +62,16 @@ function UploadOutcome({ upload }: { upload: LastUpload }) {
 
   return (
     <div className="space-y-2 border-t border-line px-4 py-3 text-left" role="status">
-      <p className={`text-[0.74rem] leading-snug ${partial ? "text-warn" : "text-ok"}`}>
+      <p className={`text-label leading-snug ${partial ? "text-warn" : "text-ok"}`}>
         {partial ? "Partly indexed: " : "Indexed: "}
-        <span className="font-medium text-ash-50">{filename}</span> ·{" "}
+        <span className="font-medium text-fg">{filename}</span> ·{" "}
         {result.chunks_created} passage{result.chunks_created === 1 ? "" : "s"}
       </p>
 
       {result.notices.length > 0 && (
         <ul className="space-y-1">
           {result.notices.map((n, i) => (
-            <li key={i} className="text-[0.7rem] leading-snug text-ash-300">
+            <li key={i} className="text-xs leading-snug text-fg-2">
               {n}
             </li>
           ))}
@@ -82,30 +81,30 @@ function UploadOutcome({ upload }: { upload: LastUpload }) {
       {screen && (
         // The uploader is the one best placed to open a seller-supplied file
         // and look (Decision 82). A label, not a failure: the file is indexed.
-        <div className="rounded-md border border-warn/30 bg-warn/[0.05] px-2.5 py-2">
-          <p className="flex items-start gap-1.5 text-[0.7rem] leading-snug text-warn">
-            <FileWarning size={11} className="mt-0.5 shrink-0" aria-hidden />
+        <div className="rounded border border-warn/35 bg-warn/[0.05] px-3 py-2">
+          <p className="flex items-start gap-1.5 text-xs leading-snug text-warn">
+            <FileWarning size={12} className="mt-px shrink-0" aria-hidden />
             <span>{screen.finding}</span>
           </p>
-          <p className="mt-1.5 text-[0.66rem] leading-snug text-ash-500">{screen.consequence}</p>
+          <p className="mt-1.5 text-xs leading-snug text-fg-3">{screen.consequence}</p>
         </div>
       )}
 
       {result.version_candidates.length > 0 && (
-        <div className="rounded-md border border-line bg-ink-850/70 px-2.5 py-2">
+        <div className="rounded border border-line bg-sunken px-3 py-2">
           {result.version_candidates.map((c) => (
             <p
               key={`${c.doc_id}-${c.relation}`}
-              className="flex items-start gap-1.5 text-[0.7rem] leading-snug text-ash-300"
+              className="flex items-start gap-1.5 text-xs leading-snug text-fg-2"
             >
-              <GitCompare size={11} className="mt-0.5 shrink-0 text-info" />
+              <GitCompare size={12} className="mt-px shrink-0 text-info" aria-hidden />
               <span>
                 This looks like {RELATION[c.relation]}{" "}
-                <span className="font-medium text-ash-50">{c.source_file || c.doc_id}</span>.
+                <span className="font-medium text-fg">{c.source_file || c.doc_id}</span>.
               </span>
             </p>
           ))}
-          <p className="mt-1.5 text-[0.66rem] leading-snug text-ash-500">
+          <p className="mt-1.5 text-xs leading-snug text-fg-3">
             Nothing was replaced — both are searchable and either may be cited.
           </p>
         </div>
@@ -132,7 +131,13 @@ export default function UploadPanel({
   };
 
   return (
-    <div className="panel overflow-hidden">
+    <section className="panel overflow-hidden" aria-labelledby="upload-title">
+      <div className="panel-head">
+        <h2 id="upload-title" className="panel-title">
+          Test it on your own document
+        </h2>
+      </div>
+
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -144,9 +149,7 @@ export default function UploadPanel({
           setDragging(false);
           handleFiles(e.dataTransfer.files);
         }}
-        className={`px-4 py-5 text-center transition-colors ${
-          dragging ? "bg-gold-500/[0.07]" : ""
-        }`}
+        className="p-3"
       >
         <input
           ref={inputRef}
@@ -168,51 +171,38 @@ export default function UploadPanel({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="mx-auto flex flex-col items-center gap-2 disabled:opacity-60"
+          className={`flex w-full items-start gap-3 rounded border border-dashed px-3 py-3 text-left transition-colors disabled:cursor-progress ${
+            dragging
+              ? "border-accent bg-accent/[0.06]"
+              : "border-line-strong hover:border-fg-3 hover:bg-sunken"
+          }`}
         >
-          <span
-            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
-              dragging
-                ? "border-gold-500/60 bg-gold-500/12 text-gold-400"
-                : "border-line bg-ink-800 text-ash-500"
-            }`}
-          >
-            {uploading ? (
-              <Loader2 size={15} className="animate-spin" />
-            ) : (
-              <Upload size={15} />
-            )}
+          <span className="mt-0.5 shrink-0 text-fg-3" aria-hidden>
+            {uploading ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
           </span>
-          <span className="text-[0.8rem] font-medium text-ash-50">
-            {uploading ? "Indexing…" : "Test it on your own document"}
-          </span>
-          <span className="max-w-[24ch] text-[0.7rem] leading-snug text-ash-500">
-            PDF, DOCX, XLSX, PPTX or TXT. Drop it here or click to browse.
+          <span className="min-w-0">
+            <span className="block text-label font-medium text-fg">
+              {uploading ? "Indexing…" : "Choose a file or drop it here"}
+            </span>
+            <span className="mt-0.5 block text-xs leading-snug text-fg-3">
+              PDF, DOCX, XLSX, PPTX or TXT.
+            </span>
           </span>
         </button>
 
         {uploading && (
-          <p className="mt-3 text-[0.7rem] leading-snug text-ash-500">
+          <p className="mt-2 text-xs leading-snug text-fg-3">
             Chunking, embedding and indexing runs on CPU — expect roughly a
             minute for a long document.
           </p>
         )}
       </div>
 
-      <AnimatePresence>
-        {error && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-t border-line bg-bad/[0.06]"
-          >
-            <p className="px-4 py-2.5 text-[0.75rem] leading-snug text-bad">
-              {error}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {error && (
+        <div className="border-t border-line bg-bad/[0.06]">
+          <p className="px-4 py-2.5 text-label leading-snug text-bad">{error}</p>
+        </div>
+      )}
 
       {lastUpload && !uploading && <UploadOutcome upload={lastUpload} />}
 
@@ -220,10 +210,10 @@ export default function UploadPanel({
 
       {/* The privacy promise, stated where the decision to upload is made
           rather than buried in a footer. */}
-      <div className="border-t border-line bg-ink-850/60 px-4 py-3">
+      <div className="border-t border-line bg-sunken px-4 py-3">
         <div className="flex items-start gap-2">
-          <ShieldCheck size={12} className="mt-0.5 shrink-0 text-ok" />
-          <p className="text-[0.7rem] leading-relaxed text-ash-500">
+          <ShieldCheck size={14} className="mt-px shrink-0 text-ok" aria-hidden />
+          <p className="text-xs leading-relaxed text-fg-2">
             Uploads go to a temporary deal that is deleted when you close this
             tab, and swept from the server on a timer if that never arrives.
           </p>
@@ -233,13 +223,13 @@ export default function UploadPanel({
           <button
             type="button"
             onClick={onDiscard}
-            className="mt-2.5 inline-flex items-center gap-1.5 text-[0.72rem] font-medium text-ash-500 transition-colors hover:text-bad"
+            className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-fg-2 underline underline-offset-2 transition-colors hover:text-bad"
           >
-            <Trash2 size={11} />
+            <Trash2 size={12} aria-hidden />
             Delete my documents now
           </button>
         )}
       </div>
-    </div>
+    </section>
   );
 }

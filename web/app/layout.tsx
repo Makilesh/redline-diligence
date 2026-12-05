@@ -16,7 +16,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#06080c",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f3ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1114" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -26,14 +29,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="antialiased">
-        {/* Fixed ambient layers. Kept out of the scrolling tree so they do not
-            repaint on every scroll frame. */}
-        <div className="canvas-glow" aria-hidden />
-        <div className="canvas-grid" aria-hidden />
-        <div className="canvas-grain" aria-hidden />
-        <div className="relative z-10">{children}</div>
-      </body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
