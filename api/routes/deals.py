@@ -677,7 +677,10 @@ async def list_deal_risk_signals(
             # rebuilt from chunk payloads only know how many chunks carried the
             # signal, so they must not claim to be counting regex matches.
             if sample_str:
-                description = f"{match_count} match(es) — e.g. \"{sample_str[:120]}\""
+                # Decision 129, option E: the sample is arbitrary document text
+                # (a pattern can span 80 characters), so a public caller gets it
+                # only when the injection screen does not flag what is shown.
+                description = f"{match_count} match(es) — e.g. \"{shown(sample_str[:120])}\""
             else:
                 description = f"{match_count} chunk(s) in this document matched"
 
@@ -735,7 +738,7 @@ async def deal_tie_out(deal_id: DealIdPath, client: ClientContext = Depends(read
         raise HTTPException(
             status_code=503, detail=public_error_detail("Tie-out report", client.request_id)
         )
-    return TieOutReport.model_validate(asdict(report))
+    return TieOutReport.model_validate(_shown_report(asdict(report), client))
 
 
 @router.get("/deals/{deal_id}/checklist", response_model=ChecklistReport)
@@ -803,7 +806,16 @@ async def deal_checklist(
         raise HTTPException(
             status_code=503, detail=public_error_detail("Checklist grid", client.request_id)
         )
-    return ChecklistReport.model_validate(asdict(report))
+    return ChecklistReport.model_validate(_shown_report(asdict(report), client))
+
+
+def _shown_report(report: dict, client: ClientContext) -> dict:
+    """A report as written for admin callers; screened for public ones (Decision 129, option H)."""
+    if client.is_admin:
+        return report
+    from api.security import public_report
+
+    return public_report(report)
 
 
 # ==============================================================================
