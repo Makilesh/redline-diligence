@@ -86,9 +86,14 @@ class TestRetirements:
         (datetime(2026, 12, 1, 0, 0, tzinfo=UTC), "gemini/gemini-3.5-flash-lite"),
     ])
     async def test_selector_stops_offering_the_rung_on_the_day(self, monkeypatch, now, expected):
+        # The rung left the ladder on its retirement date; put it back where it
+        # stood (above the Lite rungs) to check the selector's own date guard.
+        lite = SYNTHESIS_LADDER.index("gemini/gemini-3.5-flash-lite")
+        ladder = [*SYNTHESIS_LADDER[:lite], "gemini/gemini-2.5-flash", *SYNTHESIS_LADDER[lite:]]
+        monkeypatch.setattr(bt, "SYNTHESIS_LADDER", ladder)
         t = _tracker(monkeypatch)
         monkeypatch.setattr(bt, "is_retired", lambda m: reg.is_retired(m, now))
-        above = SYNTHESIS_LADDER[:SYNTHESIS_LADDER.index("gemini/gemini-2.5-flash")]
+        above = ladder[:lite]
         for model in above:
             t.report_model_unavailable(model)
             for key_index in range(2):

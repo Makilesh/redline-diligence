@@ -172,7 +172,8 @@ SYNTHESIS_LADDER: list[str] = [
     "gemini/gemini-3.6-flash",
     "gemini/gemini-3.5-flash",
     "gemini/gemini-3-flash-preview",
-    "gemini/gemini-2.5-flash",       # until 2026-12-01 — see RETIREMENTS
+    # gemini/gemini-2.5-flash stood here until 2026-12-01, when the id began to
+    # serve gemini-3.5-flash-lite (RETIREMENTS); the Lite rungs below are that model.
     "gemini/gemini-3.5-flash-lite",
     "gemini/gemini-3.1-flash-lite",
     LOCAL_MODEL,
