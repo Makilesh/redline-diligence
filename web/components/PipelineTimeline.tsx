@@ -1,37 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  Brain,
-  Check,
-  ChevronDown,
-  Calculator,
-  CloudOff,
-  FileSearch,
-  Gauge,
-  Hand,
-  Minus,
-  PenLine,
-  RefreshCw,
-  ShieldCheck,
-  X,
-} from "lucide-react";
+import { Check, ChevronDown, Loader2, Minus, X } from "lucide-react";
 
 import type { PipelineStage } from "@/lib/types";
-
-const AGENT_ICONS: Record<string, React.ElementType> = {
-  query_intelligence: Brain,
-  retrieval_executor: FileSearch,
-  financial_verifier: Calculator,
-  quality_assessor: Gauge,
-  query_rewriter: RefreshCw,
-  answer_synthesizer: PenLine,
-  retry_synthesis: PenLine,
-  hallucination_validator: ShieldCheck,
-  insufficient_context: Hand,
-  synthesis_unavailable: CloudOff,
-};
 
 /** "12 supported, 2 unverified" from the validator's status counts. */
 function countsLine(value: unknown): string {
@@ -87,23 +59,17 @@ function StageDetail({ stage }: { stage: PipelineStage }) {
     (missing?.length ?? 0) > 0;
 
   if (!rows.length && !hasLists) {
-    return (
-      <p className="text-[0.78rem] text-ash-500">
-        This step reported no additional detail.
-      </p>
-    );
+    return <p className="text-xs text-fg-3">This step reported no additional detail.</p>;
   }
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3">
       {rows.length > 0 && (
-        <dl className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+        <dl className="space-y-1">
           {rows.map(([k, v]) => (
             <div key={k} className="flex items-baseline justify-between gap-3">
-              <dt className="text-[0.72rem] uppercase tracking-wider text-ash-500">
-                {k}
-              </dt>
-              <dd className="truncate text-right text-[0.8rem] font-medium tabular-nums text-ash-50">
+              <dt className="shrink-0 text-xs text-fg-3">{k}</dt>
+              <dd className="min-w-0 truncate text-right text-xs font-medium text-fg" title={v}>
                 {v}
               </dd>
             </div>
@@ -113,20 +79,10 @@ function StageDetail({ stage }: { stage: PipelineStage }) {
 
       {subQuestions && subQuestions.length > 0 && (
         <div>
-          <div className="mb-1.5 text-[0.68rem] font-semibold uppercase tracking-widest text-ash-500">
-            Sub-questions retrieved separately
-          </div>
-          <ol className="space-y-1">
+          <h4 className="mb-1 text-xs font-medium text-fg-2">Sub-questions retrieved separately</h4>
+          <ol className="list-decimal space-y-0.5 pl-4 text-xs leading-snug text-fg-2 marker:text-fg-3">
             {subQuestions.map((q, i) => (
-              <li
-                key={i}
-                className="flex gap-2 text-[0.8rem] leading-snug text-ash-300"
-              >
-                <span className="shrink-0 font-mono text-[0.7rem] text-gold-600">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span>{q}</span>
-              </li>
+              <li key={i}>{q}</li>
             ))}
           </ol>
         </div>
@@ -134,34 +90,25 @@ function StageDetail({ stage }: { stage: PipelineStage }) {
 
       {sources && sources.length > 0 && (
         <div>
-          <div className="mb-1.5 text-[0.68rem] font-semibold uppercase tracking-widest text-ash-500">
-            Documents reached
-          </div>
-          <div className="flex flex-wrap gap-1.5">
+          <h4 className="mb-1 text-xs font-medium text-fg-2">Documents reached</h4>
+          <ul className="space-y-0.5">
             {/* Two sources can read the same: a public caller gets every
                 withheld file name as one placeholder (Decision 96). */}
             {sources.map((s, i) => (
-              <span
-                key={`${i}-${s}`}
-                className="rounded border border-line bg-ink-800 px-2 py-0.5 font-mono text-[0.68rem] text-ash-300"
-              >
+              <li key={`${i}-${s}`} className="break-words font-mono text-xs text-fg-2">
                 {s}
-              </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
 
       {missing && missing.length > 0 && (
         <div>
-          <div className="mb-1.5 text-[0.68rem] font-semibold uppercase tracking-widest text-warn">
-            Aspects the context did not cover
-          </div>
-          <ul className="space-y-1">
+          <h4 className="mb-1 text-xs font-medium text-warn">Aspects the context did not cover</h4>
+          <ul className="list-disc space-y-0.5 pl-4 text-xs leading-snug text-fg-2 marker:text-fg-3">
             {missing.map((m, i) => (
-              <li key={i} className="text-[0.8rem] leading-snug text-ash-300">
-                {m}
-              </li>
+              <li key={i}>{m}</li>
             ))}
           </ul>
         </div>
@@ -172,7 +119,6 @@ function StageDetail({ stage }: { stage: PipelineStage }) {
 
 function StageRow({ stage, isLast }: { stage: PipelineStage; isLast: boolean }) {
   const [open, setOpen] = useState(false);
-  const Icon = AGENT_ICONS[stage.agent] ?? Brain;
 
   const done = stage.status === "done";
   const running = stage.status === "running";
@@ -183,66 +129,53 @@ function StageRow({ stage, isLast }: { stage: PipelineStage; isLast: boolean }) 
 
   return (
     <li className="relative">
-      {/* Connector to the next row. Stops short of the last marker so the
-          timeline terminates cleanly instead of trailing into nothing. */}
+      {/* Connector to the next row. */}
       {!isLast && (
-        <span
-          className={`absolute left-[15px] top-8 bottom-0 w-px ${
-            done ? "bg-gold-700/45" : "bg-line"
-          }`}
-          aria-hidden
-        />
+        <span className="absolute bottom-0 left-[1.5625rem] top-7 w-px bg-line" aria-hidden />
       )}
 
-      <div
-        className={`relative flex gap-3.5 rounded-lg px-2 py-2 transition-colors ${
-          running ? "is-running" : ""
-        }`}
-      >
+      <div className={`relative flex gap-3 px-4 py-2 ${running ? "bg-accent/[0.06]" : ""}`}>
         <div
-          className={`relative z-10 mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
+          className={`relative z-10 mt-0.5 flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center rounded-full border ${
             done
-              ? "border-gold-600/45 bg-gold-500/12 text-gold-400"
+              ? "border-line-strong bg-surface text-fg-2"
               : running
-                ? "pulse-ring border-gold-500 bg-gold-500/18 text-gold-300"
+                ? "border-accent bg-surface text-accent-ink"
                 : interrupted
-                  ? "border-bad/45 bg-bad/10 text-bad"
-                  : "border-line bg-ink-850 text-ash-600"
+                  ? "border-bad bg-surface text-bad"
+                  : "border-line bg-surface text-fg-3"
           }`}
           aria-label={skipped ? "Not reached" : interrupted ? "Interrupted" : undefined}
         >
           {done ? (
-            <Check size={14} />
+            <Check size={11} strokeWidth={2.5} aria-hidden />
           ) : interrupted ? (
-            <X size={14} />
+            <X size={11} strokeWidth={2.5} aria-hidden />
           ) : skipped ? (
-            <Minus size={14} />
-          ) : (
-            <Icon size={14} />
-          )}
+            <Minus size={11} aria-hidden />
+          ) : running ? (
+            <Loader2 size={11} className="animate-spin" aria-hidden />
+          ) : null}
         </div>
 
-        <div className="min-w-0 flex-1 pt-0.5">
+        <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-3">
             <span
-              className={`text-[0.83rem] font-semibold ${
-                done || running ? "text-ash-50" : "text-ash-600"
+              className={`text-label font-medium ${
+                done || running ? "text-fg" : "text-fg-3"
               }`}
             >
               {stage.label}
             </span>
             {done && (
-              <span className="shrink-0 font-mono text-[0.68rem] tabular-nums text-ash-500">
+              <span className="tabular shrink-0 text-xs text-fg-3">
                 {(stage.duration_ms / 1000).toFixed(1)}s
               </span>
             )}
+            {running && <span className="shrink-0 text-xs text-accent-ink">running</span>}
           </div>
 
-          <p
-            className={`mt-0.5 text-[0.79rem] leading-snug ${
-              done ? "text-ash-300" : "text-ash-600"
-            }`}
-          >
+          <p className={`mt-0.5 text-xs leading-snug ${done ? "text-fg-2" : "text-fg-3"}`}>
             {done
               ? stage.summary
               : skipped
@@ -255,32 +188,20 @@ function StageRow({ stage, isLast }: { stage: PipelineStage; isLast: boolean }) 
           {done && (
             <>
               <button
+                type="button"
                 onClick={() => setOpen((v) => !v)}
-                className="mt-1.5 inline-flex items-center gap-1 text-[0.7rem] font-medium text-ash-500 transition-colors hover:text-gold-400"
+                className="mt-1 inline-flex items-center gap-0.5 text-xs font-medium text-fg-3 transition-colors hover:text-fg"
                 aria-expanded={open}
               >
-                <ChevronDown
-                  size={11}
-                  className={`transition-transform ${open ? "rotate-180" : ""}`}
-                />
+                <ChevronDown size={12} aria-hidden className={open ? "rotate-180" : undefined} />
                 {open ? "Hide" : "Detail"}
               </button>
 
-              <AnimatePresence initial={false}>
-                {open && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                    className="overflow-hidden"
-                  >
-                    <div className="mt-2.5 rounded-lg border border-line bg-ink-850/70 p-3">
-                      <StageDetail stage={stage} />
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {open && (
+                <div className="mt-2 rounded border border-line bg-sunken px-3 py-2.5">
+                  <StageDetail stage={stage} />
+                </div>
+              )}
             </>
           )}
         </div>
@@ -298,11 +219,10 @@ interface PipelineTimelineProps {
 /**
  * The live agent timeline.
  *
- * This is the answer to a real problem rather than decoration: the pipeline
- * takes tens of seconds, and a spinner for that long reads as a hang. Showing
- * each agent's finding as it lands turns the wait into the most interesting
- * part of the product — the reader watches the question get classified,
- * decomposed, retrieved against, scored and validated.
+ * The pipeline takes tens of seconds, and a spinner for that long reads as a
+ * hang. Showing each agent's finding as it lands turns the wait into a record
+ * of what the engine did: the question classified, decomposed, retrieved
+ * against, scored and validated.
  */
 export default function PipelineTimeline({
   stages,
@@ -312,22 +232,20 @@ export default function PipelineTimeline({
   const doneCount = stages.filter((s) => s.status === "done").length;
 
   return (
-    <div className="panel overflow-hidden">
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <div className="flex items-center gap-2.5">
-          <span className="text-[0.72rem] font-semibold uppercase tracking-widest text-ash-500">
-            Pipeline
-          </span>
-          {running && (
-            <span className="inline-flex h-1.5 w-1.5 rounded-full bg-gold-500 pulse-ring" />
-          )}
-        </div>
-        <span className="font-mono text-[0.7rem] tabular-nums text-ash-500">
-          {doneCount}/{stages.length} · {(elapsedMs / 1000).toFixed(1)}s
+    <section className="panel overflow-hidden" aria-label="Pipeline">
+      <div className="panel-head">
+        <h2 className="panel-title">Pipeline</h2>
+        <span className="tabular text-xs text-fg-3">
+          {running ? "Running · " : ""}
+          {doneCount} of {stages.length} steps · {(elapsedMs / 1000).toFixed(1)}s
         </span>
       </div>
 
-      <ol className="space-y-0.5 p-3">
+      {stages.length === 0 && (
+        <p className="px-4 py-3 text-xs text-fg-3">Waiting for the engine to plan the run…</p>
+      )}
+
+      <ol className="py-2 empty:hidden">
         {stages.map((stage, i) => (
           <StageRow
             key={`${stage.agent}-${stage.seq}-${i}`}
@@ -336,6 +254,6 @@ export default function PipelineTimeline({
           />
         ))}
       </ol>
-    </div>
+    </section>
   );
 }

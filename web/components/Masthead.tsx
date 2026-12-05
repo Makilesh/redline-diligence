@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, Clock, Database, Zap } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 
 import { BRAND } from "@/lib/brand";
 import type { BudgetStatus, Deal } from "@/lib/types";
@@ -32,27 +31,25 @@ function BudgetMeter({ budget }: { budget: BudgetStatus }) {
   if (!limit) return null;
 
   const pct = used / limit;
-  const tone = pct < 0.7 ? "text-ok" : pct < 0.95 ? "text-warn" : "text-bad";
-  const barTone = pct < 0.7 ? "bg-ok" : pct < 0.95 ? "bg-warn" : "bg-bad";
+  const tone = pct < 0.7 ? "text-fg" : pct < 0.95 ? "text-warn" : "text-bad";
+  const barTone = pct < 0.7 ? "bg-fg-3" : pct < 0.95 ? "bg-warn" : "bg-bad";
 
   return (
     <div
-      className="hidden items-center gap-2.5 md:flex"
+      className="hidden items-center gap-2 text-xs text-fg-3 md:flex"
       title={entries
         .map(([k, v]) => `${k.replace(/_/g, " ")}: ${v.remaining}/${v.limit} left`)
         .join("\n")}
     >
-      <Zap size={12} className="text-ash-500" />
-      <div className="h-1 w-16 overflow-hidden rounded-full bg-ink-700">
-        <motion.div
-          className={`h-full rounded-full ${barTone}`}
-          initial={{ width: 0 }}
-          animate={{ width: `${Math.min(pct, 1) * 100}%` }}
-          transition={{ duration: 0.5 }}
+      <span>Model quota</span>
+      <div className="h-1 w-14 overflow-hidden rounded-sm bg-line" aria-hidden>
+        <div
+          className={`h-full ${barTone}`}
+          style={{ width: `${Math.min(pct, 1) * 100}%` }}
         />
       </div>
-      <span className={`font-mono text-[0.7rem] tabular-nums ${tone}`}>
-        {limit - used}
+      <span className={`tabular font-medium ${tone}`}>
+        {limit - used} left
       </span>
     </div>
   );
@@ -93,35 +90,27 @@ function DealSwitcher({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="inline-flex max-w-[15rem] items-center gap-2 rounded-lg border border-line bg-ink-850 px-2.5 py-1.5 text-left transition-colors hover:border-line-strong"
+        className="inline-flex h-8 max-w-[16rem] items-center gap-2 rounded-md border border-line bg-surface px-2.5 text-left transition-colors hover:border-line-strong"
       >
-        <Database size={12} className="shrink-0 text-gold-500" />
-        <span className="truncate text-[0.78rem] font-medium text-ash-50">
+        <span className="hidden text-xs text-fg-3 sm:inline">Deal</span>
+        <span className="truncate text-label font-medium text-fg">
           {active?.deal_name ?? "Select a deal"}
         </span>
         {active && (
-          <span className="shrink-0 font-mono text-[0.68rem] tabular-nums text-ash-500">
-            {active.document_count}
+          <span className="tabular shrink-0 text-xs text-fg-3">
+            {active.document_count} docs
           </span>
         )}
-        <ChevronDown
-          size={12}
-          className={`shrink-0 text-ash-500 transition-transform ${open ? "rotate-180" : ""}`}
-        />
+        <ChevronDown size={14} className="shrink-0 text-fg-3" aria-hidden />
       </button>
 
-      <AnimatePresence>
         {open && (
-          <motion.ul
-            initial={{ opacity: 0, y: -4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.14 }}
+          <ul
             role="listbox"
-            className="panel absolute left-0 top-full z-40 mt-1.5 max-h-80 w-72 overflow-y-auto p-1"
+            className="menu absolute right-0 top-full z-40 mt-1 max-h-80 w-72 overflow-y-auto py-1"
           >
             {deals.length === 0 && (
-              <li className="px-3 py-3 text-[0.78rem] text-ash-500">
+              <li className="px-3 py-3 text-label text-fg-3">
                 No deals are indexed yet.
               </li>
             )}
@@ -135,29 +124,27 @@ function DealSwitcher({
                     onSelectDeal(deal.deal_id);
                     setOpen(false);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-ink-750"
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:bg-sunken"
                 >
                   <Check
-                    size={13}
+                    size={14}
+                    aria-hidden
                     className={`shrink-0 ${
                       deal.deal_id === activeDealId
-                        ? "text-gold-400"
+                        ? "text-accent-ink"
                         : "text-transparent"
                     }`}
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="truncate text-[0.8rem] font-medium text-ash-50">
+                    <div className="flex items-baseline gap-2">
+                      <span className="truncate text-label font-medium text-fg">
                         {deal.deal_name}
                       </span>
                       {deal.is_sandbox && (
-                        <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-violet/12 px-1.5 py-px text-[0.58rem] font-semibold uppercase tracking-wider text-violet">
-                          <Clock size={8} />
-                          Temp
-                        </span>
+                        <span className="shrink-0 text-xs text-info">temporary</span>
                       )}
                     </div>
-                    <div className="truncate text-[0.7rem] text-ash-500">
+                    <div className="tabular truncate text-xs text-fg-3">
                       {deal.document_count} document
                       {deal.document_count === 1 ? "" : "s"} indexed
                     </div>
@@ -165,9 +152,8 @@ function DealSwitcher({
                 </button>
               </li>
             ))}
-          </motion.ul>
+          </ul>
         )}
-      </AnimatePresence>
     </div>
   );
 }
@@ -187,28 +173,27 @@ export default function Masthead({
       : deals;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-ink-950/72 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 px-5">
-        <div className="flex items-center gap-3.5">
-          <a href="/" className="group flex items-center gap-2.5">
-            {/* Wordmark. The diamond is a nod to the gold accent and reads at
-                favicon size, which a lettermark would not. */}
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 shadow-[0_4px_14px_-6px_rgba(224,179,106,0.9)]">
-              <span className="block h-2.5 w-2.5 rotate-45 rounded-[2px] bg-ink-950" />
+    <header className="sticky top-0 z-30 border-b border-line bg-surface">
+      <div className="mx-auto flex h-12 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <a href="/" className="flex items-center gap-2">
+            {/* Wordmark. The diamond matches the favicon. */}
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-accent" aria-hidden>
+              <span className="block h-2 w-2 rotate-45 bg-surface" />
             </span>
-            <span className="text-[0.95rem] font-semibold tracking-tight text-ash-50">
+            <span className="text-[0.9375rem] font-semibold text-fg">
               {BRAND.name}
             </span>
           </a>
 
-          <span className="hidden h-4 w-px bg-line sm:block" />
+          <span className="hidden h-4 w-px bg-line md:block" aria-hidden />
 
-          <span className="hidden text-[0.72rem] tracking-wide text-ash-500 sm:block">
+          <span className="hidden truncate text-xs text-fg-3 md:block">
             {BRAND.tagline}
           </span>
         </div>
 
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-4">
           <BudgetMeter budget={budget} />
           <DealSwitcher
             deals={switchable}

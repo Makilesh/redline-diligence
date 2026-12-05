@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, Calculator, FileText } from "lucide-react";
 
 import { citationLabel, prettyFilename, type ParsedCitation } from "@/lib/citations";
@@ -56,72 +55,51 @@ export default function CitationPill({ citation, onSelect }: CitationPillProps) 
         {citation.index}
       </a>
 
-      <AnimatePresence>
-        {coords && (
-          <motion.div
-            initial={{ opacity: 0, y: 4, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.97 }}
-            transition={{ duration: 0.14, ease: "easeOut" }}
-            role="tooltip"
-            className="pointer-events-none fixed z-50 w-[19rem] -translate-x-1/2 -translate-y-full"
-            style={{ left: coords.x, top: coords.y - 10 }}
-          >
-            <div className="panel px-3.5 py-3 shadow-2xl">
-              <div className="flex items-start gap-2.5">
-                <div
-                  className={`mt-0.5 shrink-0 rounded-md p-1.5 ${
-                    citation.isStale
-                      ? "bg-bad/15 text-bad"
-                      : "bg-gold-500/15 text-gold-400"
-                  }`}
-                >
-                  {citation.isStale ? (
-                    <AlertTriangle size={13} />
-                  ) : citation.isComputed ? (
-                    <Calculator size={13} />
-                  ) : (
-                    <FileText size={13} />
-                  )}
+      {coords && (
+        <div
+          role="tooltip"
+          className="pointer-events-none fixed z-50 w-[20rem] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 -translate-y-full"
+          style={{ left: coords.x, top: coords.y - 8 }}
+        >
+          <div className="menu px-3 py-2.5">
+            <div className="flex items-start gap-2">
+              <span
+                className={`mt-0.5 shrink-0 ${citation.isStale ? "text-bad" : "text-fg-3"}`}
+                aria-hidden
+              >
+                {citation.isStale ? (
+                  <AlertTriangle size={14} />
+                ) : citation.isComputed ? (
+                  <Calculator size={14} />
+                ) : (
+                  <FileText size={14} />
+                )}
+              </span>
+
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-label font-semibold text-fg">
+                  {prettyFilename(citation.sourceFile)}
                 </div>
+                {label && (
+                  <div className="mt-0.5 text-xs leading-snug text-fg-2">{label}</div>
+                )}
 
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[0.82rem] font-semibold text-ash-50">
-                    {prettyFilename(citation.sourceFile)}
-                  </div>
-                  {label && (
-                    <div className="mt-0.5 text-[0.74rem] leading-snug text-ash-300">
-                      {label}
-                    </div>
-                  )}
-
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {citation.isComputed && (
-                      <span className="rounded bg-info/12 px-1.5 py-0.5 text-[0.62rem] font-semibold uppercase tracking-wider text-info">
-                        Computed
-                      </span>
-                    )}
-                    {citation.isStale && (
-                      <span className="rounded bg-bad/12 px-1.5 py-0.5 text-[0.62rem] font-semibold uppercase tracking-wider text-bad">
-                        Superseded version
-                      </span>
-                    )}
+                {(citation.isComputed ||
+                  citation.isStale ||
+                  citation.record?.content_type === "table") && (
+                  <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs font-medium">
+                    {citation.isComputed && <span className="text-info">Computed figure</span>}
+                    {citation.isStale && <span className="text-bad">Superseded version</span>}
                     {citation.record?.content_type === "table" && (
-                      <span className="rounded bg-violet/12 px-1.5 py-0.5 text-[0.62rem] font-semibold uppercase tracking-wider text-violet">
-                        Table
-                      </span>
+                      <span className="text-fg-2">From a table</span>
                     )}
                   </div>
-                </div>
+                )}
               </div>
             </div>
-
-            {/* Arrow. Drawn as a rotated square so it inherits the panel's
-                border on the two edges that actually show. */}
-            <div className="mx-auto -mt-[5px] h-2.5 w-2.5 rotate-45 border-r border-b border-line bg-ink-900" />
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
     </>
   );
 }

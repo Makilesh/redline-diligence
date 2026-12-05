@@ -46,12 +46,12 @@ function ValueRow({ value }: { value: TieOutValue }) {
   const location = where(value);
   return (
     <li className="flex items-baseline justify-between gap-3 py-0.5">
-      <span className="min-w-0 truncate text-ash-300" title={value.source_file}>
+      <span className="min-w-0 truncate text-fg-2" title={value.source_file}>
         {prettyFilename(value.source_file)}
-        {location && <span className="text-ash-500"> · {location}</span>}
+        {location && <span className="text-fg-3"> · {location}</span>}
       </span>
       <span
-        className="shrink-0 font-mono tabular-nums text-ash-50"
+        className="shrink-0 font-mono tabular-nums text-fg"
         title={value.scale_known ? undefined : "No unit stated: compared at any power of 1,000"}
       >
         {value.as_printed}
@@ -66,26 +66,26 @@ function FigureItem({ figure }: { figure: TieOutFigure }) {
     <li className="px-4 py-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <span className="text-[0.8rem] font-medium leading-snug text-ash-50">{figure.metric}</span>
-          <span className="ml-2 rounded bg-ink-750 px-1.5 py-0.5 font-mono text-[0.62rem] text-ash-300">
+          <span className="text-label font-medium leading-snug text-fg">{figure.metric}</span>
+          <span className="tabular ml-2 text-xs text-fg-3">
             {figure.period}
           </span>
         </div>
         {conflict ? (
-          <span className="shrink-0 rounded bg-bad/10 px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-bad">
+          <span className="tabular shrink-0 text-xs font-semibold text-bad">
             {figure.max_deviation_pct.toFixed(1)}% apart
           </span>
         ) : (
           <CheckCircle2 size={12} className="mt-0.5 shrink-0 text-ok" aria-label="agrees" />
         )}
       </div>
-      <ul className="mt-1.5 text-[0.7rem]">
+      <ul className="mt-1.5 text-xs">
         {figure.values.map((value, i) => (
           <ValueRow key={`${value.source_file}-${i}`} value={value} />
         ))}
       </ul>
       {figure.more_documents > 0 && (
-        <p className="mt-0.5 text-[0.66rem] text-ash-500">
+        <p className="mt-0.5 text-xs text-fg-3">
           and {plural(figure.more_documents, "more document")}
         </p>
       )}
@@ -108,15 +108,15 @@ function Report({ report }: { report: TieOutReport }) {
 
   return (
     <div>
-      <div className="border-b border-line px-4 py-3 text-[0.75rem] leading-relaxed text-ash-300">
-        <span className={report.conflicts_total ? "font-medium text-bad" : "text-ash-300"}>
+      <div className="border-b border-line px-4 py-3 text-label leading-relaxed text-fg-2">
+        <span className={report.conflicts_total ? "font-medium text-bad" : "text-fg-2"}>
           {plural(report.conflicts_total, "conflict")}
         </span>
         {" · "}
         {plural(report.agreements_total, "agreement")} across{" "}
         {plural(report.documents_read, "document")}
         {report.truncated && (
-          <div role="status" className="mt-1.5 flex items-start gap-1 text-[0.7rem] text-warn">
+          <div role="status" className="mt-1.5 flex items-start gap-1 text-xs text-warn">
             <TriangleAlert size={11} className="mt-0.5 shrink-0" aria-hidden />
             <span>
               Partial: read {report.documents_read} of {report.documents_total} documents —{" "}
@@ -135,14 +135,14 @@ function Report({ report }: { report: TieOutReport }) {
           ))}
         </ul>
       ) : (
-        <p className="px-4 py-4 text-[0.78rem] leading-relaxed text-ash-500">
+        <p className="px-4 py-4 text-label leading-relaxed text-fg-3">
           {report.agreements_total
             ? "Every figure two documents both state agrees."
             : "No figure is stated by two documents of this deal."}
         </p>
       )}
       {report.conflicts_total > report.conflicts.length && (
-        <p className="px-4 pb-2 text-[0.66rem] text-ash-500">
+        <p className="px-4 pb-2 text-xs text-fg-3">
           Showing the {report.conflicts.length} largest of {report.conflicts_total} conflicts.
         </p>
       )}
@@ -153,7 +153,7 @@ function Report({ report }: { report: TieOutReport }) {
             type="button"
             onClick={() => setShowAgreements((v) => !v)}
             aria-expanded={showAgreements}
-            className="flex w-full items-center justify-between px-4 py-2.5 text-[0.75rem] text-ash-300 hover:text-ash-50"
+            className="flex w-full items-center justify-between px-4 py-2.5 text-label text-fg-2 hover:text-fg"
           >
             <span>
               {showAgreements ? "Hide" : "Show"} {plural(report.agreements_total, "agreement")}
@@ -175,7 +175,7 @@ function Report({ report }: { report: TieOutReport }) {
       )}
 
       {notCompared.length > 0 && (
-        <p className="border-t border-line px-4 py-3 text-[0.68rem] leading-relaxed text-ash-500">
+        <p className="border-t border-line px-4 py-3 text-xs leading-relaxed text-fg-3">
           Not compared: {notCompared.join("; ")}.
         </p>
       )}
@@ -206,17 +206,17 @@ export default function TieOutPanel({ dealId, active = true, load = getTieOut }:
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   if (!dealId) {
-    return <p className="px-4 py-5 text-[0.8rem] text-ash-500">Select a deal to tie out its figures.</p>;
+    return <p className="px-4 py-5 text-label text-fg-3">Select a deal to tie out its figures.</p>;
   }
   if (state.phase === "ready") return <Report report={state.report} />;
   if (state.phase === "error") {
     return (
-      <div role="alert" className="px-4 py-5 text-[0.8rem] leading-relaxed text-ash-300">
+      <div role="alert" className="px-4 py-5 text-label leading-relaxed text-fg-2">
         The tie-out report could not be loaded.{" "}
         <button
           type="button"
           onClick={retry}
-          className="font-medium text-gold-400 underline-offset-2 hover:underline"
+          className="font-medium text-accent-ink underline underline-offset-2 hover:no-underline"
         >
           Try again
         </button>
@@ -224,7 +224,7 @@ export default function TieOutPanel({ dealId, active = true, load = getTieOut }:
     );
   }
   return (
-    <p className="flex items-center gap-2 px-4 py-5 text-[0.8rem] text-ash-500" role="status">
+    <p className="flex items-center gap-2 px-4 py-5 text-label text-fg-3" role="status">
       <Scale size={12} aria-hidden />
       Tying out the figures across the data room…
     </p>
