@@ -853,6 +853,22 @@ def public_locator(text):
     return _withheld(signals) if signals else text
 
 
+def public_report(report: dict) -> dict:
+    """
+    A tie-out or checklist report as a public caller gets it (Decision 129, option H).
+
+    The reports quote documents by design: passages, labels and figures as
+    printed, file names, headings. Every string the injection screen flags is
+    withheld; numbers, statuses and unflagged text are unchanged, so the grids
+    read as before unless a document carries instruction-like text. Keys are not
+    screened: they are the report's own field names.
+
+    Args:
+        report: the report as a dict (dataclasses.asdict); not modified.
+    """
+    return _withhold_flagged(report)
+
+
 def public_locators(record):
     """`record` with each locator key screened (public_locator); a non-dict as it is."""
     if not isinstance(record, dict):
