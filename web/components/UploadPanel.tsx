@@ -32,11 +32,17 @@ function DataHandlingNotice({ dataHandling }: { dataHandling: DataHandling | nul
   if (dataHandling === undefined) return null;
   const text = dataHandling === null ? DATA_HANDLING_UNKNOWN : dataHandling.upload_notice;
   if (!text) return null;
+  const cut = text.indexOf(". ");
+  const lead = cut === -1 ? text : text.slice(0, cut + 1);
+  const rest = cut === -1 ? "" : text.slice(cut + 2);
   return (
-    <div className="border-t border-warn/30 bg-warn/[0.05] px-4 py-3" role="note" aria-label="Where uploaded text goes">
-      <p className="flex items-start gap-2 text-xs leading-relaxed text-warn">
-        <Globe size={12} className="mt-0.5 shrink-0" aria-hidden />
-        <span>{text}</span>
+    <div className="border-t border-line px-4 py-3" role="note" aria-label="Where uploaded text goes">
+      <p className="flex items-start gap-2 text-xs leading-relaxed text-fg-2">
+        <Globe size={12} className="mt-0.5 shrink-0 text-warn" aria-hidden />
+        <span>
+          <span className="font-medium text-warn">{lead}</span>
+          {rest && ` ${rest}`}
+        </span>
       </p>
     </div>
   );

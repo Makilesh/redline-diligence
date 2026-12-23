@@ -338,12 +338,6 @@ export default function Home() {
                       {risks.length === 1 ? "" : "s"} detected
                     </span>
                   )}
-                  <span className="hidden sm:inline">
-                    <kbd className="rounded border border-line-strong bg-surface px-1 font-sans text-xs text-fg-2">
-                      Enter
-                    </kbd>{" "}
-                    to ask
-                  </span>
                   <button
                     type="button"
                     onClick={() => setShowTieOut((v) => !v)}
