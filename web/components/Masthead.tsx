@@ -14,6 +14,15 @@ interface MastheadProps {
   budget: BudgetStatus;
 }
 
+/** "aurora_vertex_2024" -> "Aurora Vertex 2024"; a name with spaces or capitals is kept as written. */
+export function displayDealName(name: string): string {
+  if (!/^[a-z0-9]+(_[a-z0-9]+)+$/.test(name)) return name;
+  return name
+    .split("_")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
 /**
  * The engine's daily model quota, at a glance.
  *
@@ -45,7 +54,7 @@ function BudgetMeter({ budget }: { budget: BudgetStatus }) {
       <div className="h-1 w-14 overflow-hidden rounded-sm bg-line" aria-hidden>
         <div
           className={`h-full ${barTone}`}
-          style={{ width: `${Math.min(pct, 1) * 100}%` }}
+          style={{ width: `${Math.max(1 - pct, 0) * 100}%` }}
         />
       </div>
       <span className={`tabular font-medium ${tone}`}>
@@ -94,7 +103,7 @@ function DealSwitcher({
       >
         <span className="hidden text-xs text-fg-3 sm:inline">Deal</span>
         <span className="truncate text-label font-medium text-fg">
-          {active?.deal_name ?? "Select a deal"}
+          {active ? displayDealName(active.deal_name) : "Select a deal"}
         </span>
         {active && (
           <span className="tabular shrink-0 text-xs text-fg-3">
@@ -138,7 +147,7 @@ function DealSwitcher({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2">
                       <span className="truncate text-label font-medium text-fg">
-                        {deal.deal_name}
+                        {displayDealName(deal.deal_name)}
                       </span>
                       {deal.is_sandbox && (
                         <span className="shrink-0 text-xs text-info">temporary</span>

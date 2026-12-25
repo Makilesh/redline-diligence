@@ -7,11 +7,11 @@ import streamlit as st
 # One example per query type the classifier recognises, so the examples double
 # as documentation of what the engine routes differently.
 EXAMPLE_QUERIES = {
+    "Multi-hop": "What is the Section 280G excise tax exposure and which executives trigger it?",
     "Financial": "What was the total revenue in FY2023 and how does it compare to FY2022?",
     "Legal": "What are the key change of control provisions in the merger agreement?",
-    "Comparative": "Compare the EBITDA margins across the last three fiscal years.",
-    "Summary": "Summarize the key findings from the most recent board minutes.",
-    "Multi-hop": "What indemnification caps are tied to the representations that reference FY2023 financials?",
+    "Comparative": "Compare the FY2023 EBITDA margin reported in the financial statements with the quality of earnings report.",
+    "Summary": "Summarize the key points of the March 2024 board strategic review.",
 }
 
 

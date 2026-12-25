@@ -377,6 +377,12 @@ code {
   border-radius: 3px;
 }
 
+/* The ask box shows focus on its container (focus-within), so the textarea
+   inside it must not draw a second ring of its own. */
+.ask-input:focus-visible {
+  outline: none;
+}
+
 ::selection {
   background: color-mix(in srgb, var(--color-accent) 28%, transparent);
   color: var(--color-fg);

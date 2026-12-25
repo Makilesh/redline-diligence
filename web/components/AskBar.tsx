@@ -26,11 +26,12 @@ export const EXAMPLES: { type: string; query: string }[] = [
   },
   {
     type: "Comparative",
-    query: "Compare the EBITDA margins across the last three fiscal years.",
+    query:
+      "Compare the FY2023 EBITDA margin reported in the financial statements with the quality of earnings report.",
   },
   {
     type: "Summary",
-    query: "Summarize the key findings from the most recent board minutes.",
+    query: "Summarize the key points of the March 2024 board strategic review.",
   },
 ];
 
@@ -111,7 +112,7 @@ export default function AskBar({
               : "Ask about this deal's documents…"
           }
           aria-label="Ask a question about the data room"
-          className={`block w-full resize-none bg-transparent px-4 text-fg placeholder:text-fg-3 focus:outline-none disabled:cursor-not-allowed ${
+          className={`ask-input block w-full resize-none bg-transparent px-4 text-fg placeholder:text-fg-3 focus:outline-none disabled:cursor-not-allowed ${
             isHero ? "min-h-[3.25rem] pt-3.5 text-base leading-relaxed" : "pt-3 text-[0.9375rem] leading-normal"
           }`}
         />
