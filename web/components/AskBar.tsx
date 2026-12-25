@@ -27,7 +27,7 @@ export const EXAMPLES: { type: string; query: string }[] = [
   {
     type: "Comparative",
     query:
-      "Do the financial statements and the quality of earnings report agree on EBITDA margin?",
+      "Compare the FY2023 EBITDA margin reported in the financial statements with the quality of earnings report.",
   },
   {
     type: "Summary",
