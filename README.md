@@ -49,7 +49,7 @@ No single passage states all of this. The exposure figure, the affected executiv
 
 ## Architecture
 
-A **LangGraph StateGraph** sharing typed state across nine nodes, checkpointed to Postgres by `(deal_id, session_id)`. Only the nodes that genuinely need language understanding call an LLM; retrieval strategy, financial verification and most of answer verification are deterministic or run on small local models, because on a free API tier every avoided call is capacity for the one that matters — synthesis.
+A **LangGraph StateGraph** sharing typed state across ten nodes (the agents below except Retrieval Strategy, which the Retrieval Executor calls as a function, plus three nodes for refusal, re-synthesis and synthesis failure), checkpointed to Postgres by `(deal_id, session_id)`. Only the nodes that genuinely need language understanding call an LLM; retrieval strategy, financial verification and most of answer verification are deterministic or run on small local models, because on a free API tier every avoided call is capacity for the one that matters — synthesis.
 
 ```mermaid
 graph TD
@@ -389,7 +389,7 @@ Without a Qdrant server (development only), set `QDRANT_MODE=local` to use an em
 ### 4. Tests and evaluation
 
 ```bash
-pytest                                                    # offline suite (~2,000 tests, ~40 s) — what CI runs
+pytest                                                    # offline suite (about 3,000 tests) — what CI runs
 HYPOTHESIS_PROFILE=fuzz pytest tests/test_fuzz_properties.py  # property tests of the text parsers, longer search
 python -m eval.run_verification_eval --no-nli --baseline eval/verification_baseline.json  # verification gate, no models
 python -m eval.run_retrieval_eval --baseline eval/baseline.json   # retrieval regression gate

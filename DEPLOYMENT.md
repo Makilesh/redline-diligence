@@ -354,13 +354,15 @@ demo runs a different reranker, they describe two, and both should be stated —
 the local profile the accuracy was measured on, and the deployed profile a
 visitor actually exercises.
 
-The Quality Assessor's relevance floors in `src/agents/quality_assessor.py`
+The Quality Assessor's relevance floors in `src/decisions/reranker_calibration.py`
 (`RELEVANCE_FLOOR`, `CONFIDENT_REFUSAL_CEILING`, `CONFIDENT_PASS_FLOOR`) were
 calibrated against `bge-reranker-v2-m3`'s sigmoid output. The deployment runs
-the MiniLM cross-encoder, whose scores are on a comparable but not identical scale,
-so if the eval shows more refusals than expected, those floors are the first
-place to look — `python -m eval.run_retrieval_eval` reports the gate's decision
-per question and runs with `RERANKER_MODEL` set to either model.
+the MiniLM cross-encoder, whose raw scores are on a different scale, so the
+same file maps them onto bge's scale with a calibration profile before the gate
+reads them (an uncalibrated reranker fails when it loads). If the eval shows
+more refusals than expected, that profile is the first place to look —
+`python -m eval.run_retrieval_eval` reports the gate's decision per question
+and runs with `RERANKER_MODEL` set to either model.
 
 ---
 
