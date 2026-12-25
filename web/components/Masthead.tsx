@@ -14,14 +14,6 @@ interface MastheadProps {
   budget: BudgetStatus;
 }
 
-/**
- * The engine's daily model quota, at a glance.
- *
- * Worth the masthead space because quota exhaustion is silent otherwise:
- * synthesis degrades to a smaller model and the only visible symptom is a
- * subtly worse answer. Surfacing the pressure explains the degradation before
- * it is mistaken for a model failure.
- */
 /** "aurora_vertex_2024" -> "Aurora Vertex 2024"; a name with spaces or capitals is kept as written. */
 export function displayDealName(name: string): string {
   if (!/^[a-z0-9]+(_[a-z0-9]+)+$/.test(name)) return name;
@@ -31,6 +23,14 @@ export function displayDealName(name: string): string {
     .join(" ");
 }
 
+/**
+ * The engine's daily model quota, at a glance.
+ *
+ * Worth the masthead space because quota exhaustion is silent otherwise:
+ * synthesis degrades to a smaller model and the only visible symptom is a
+ * subtly worse answer. Surfacing the pressure explains the degradation before
+ * it is mistaken for a model failure.
+ */
 function BudgetMeter({ budget }: { budget: BudgetStatus }) {
   const entries = Object.entries(budget);
   if (!entries.length) return null;
