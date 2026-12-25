@@ -83,6 +83,14 @@ def test_the_document_list_says_which_files_were_flagged(client, monkeypatch):
         {"chunk_id": "c1", "page_number": 3, "section_heading": "Fees", "signals": ["role_marker"]},
         {"chunk_id": "c2", "page_number": 4, "section_heading": "", "signals": ["model_address"]},
     ])
+
+    # The list merges this process's registry with a rebuild from the vector
+    # store. Read as unreadable, as in CI: a developer's running Qdrant holds the
+    # demo deal's real documents, which would join the list.
+    async def unreadable(deal_id, fields):
+        return []
+
+    monkeypatch.setattr(deals, "_scroll_deal_payloads", unreadable)
     assert _upload(client).status_code == 200
 
     [doc] = client.get(f"/api/v1/deals/{DEMO_DEAL}/documents", headers=ADMIN).json()
