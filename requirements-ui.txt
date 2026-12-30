@@ -13,7 +13,7 @@ streamlit>=1.67.0,<2.0.0
 # Streamlit's tables (st.dataframe, the Tie-out tab) load pyarrow, and
 # pyarrow 26 refuses to import beside numpy 1.x ("pyarrow requires NumPy 2.0
 # or newer"), which requirements.txt pins. 24.x is the build this was tested with.
-pyarrow>=14.0.0,<25.0.0
+pyarrow>=26.0.1,<27.0.0
 # The console's HTTP client (app/components/*).
 requests>=2.31.0,<3.0.0
 # src/utils/admin_client.py reads ADMIN_API_KEY from the project's .env when it is not set
